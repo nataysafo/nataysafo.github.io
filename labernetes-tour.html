@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Labernetes Getting started tour · NatLabs</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm product documentation, the app explaining itself
+   IDEA: the whole app played back like a screen recording, but drawn, in short chapters
+   PICTURE: a live mock of Labernetes with a cursor doing each step
+   COLOUR and TYPE: the app's own tokens (navy frame, one blue accent, graphite console), Inter + JetBrains Mono
+   LAYOUT: short title, the stage as the hero with a chapter rail beside it, controls and caption under it */
+:root{color-scheme:light dark;
+--frame:#0f1a2b;--frame-fg:#e6edf7;--frame-mu:#8fa3bf;
+--bg:light-dark(#eef2f7,#0b1322);--panel:light-dark(#fff,#101a2c);--panel2:light-dark(#f6f8fb,#0d1627);--canvas:light-dark(#fbfcfe,#0c1526);--grid:light-dark(#d5dde8,#1f2d47);
+--line:light-dark(#e1e7ef,#1d2a42);--line2:light-dark(#c9d3e0,#2b3b58);--fg:light-dark(#142033,#e8eef7);--fg2:light-dark(#46566d,#aab8cc);--mu:light-dark(#7a889c,#7c8ca3);
+--ac:light-dark(#0b6bcb,#4aa3ff);--acs:light-dark(#e3effb,#13263f);--acfg:light-dark(#fff,#06101f);--ok:light-dark(#12a150,#2ecc71);--boot:light-dark(#e0a100,#f0c040);--bad:light-dark(#d93a3a,#ff5f5f);--imp:light-dark(#d9480f,#ff8a4c);
+--shadow:0 1px 2px rgba(16,32,60,.08),0 6px 20px rgba(16,32,60,.10);
+--cbg:#15171c;--cbar:#22252c;--ctab:#2e323b;--cfg:#e4e6ea;--cmu:#8b919c;--cline:#3a3e47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:transparent;color:var(--fg);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:0 0 8px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
+.lede{color:var(--fg2);margin:0 0 20px;max-width:75ch}
+.lede b{color:var(--fg)}
+.tour{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:stretch}
+.stagewrap{position:relative;width:100%;aspect-ratio:960/600;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stage{position:absolute;left:0;top:0;width:960px;height:600px;transform-origin:0 0;font-size:13px;line-height:1.45;background:var(--bg);user-select:none;overflow:hidden}
+.rail{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-height:300px}
+.rail>ol{position:absolute;inset:0;overflow:auto;list-style:none;margin:0;padding:6px;scrollbar-width:thin}
+.ch{all:unset;box-sizing:border-box;display:grid;grid-template-columns:26px 1fr;gap:2px 10px;align-items:center;width:100%;padding:8px 10px;border-radius:9px;cursor:pointer;min-height:44px}
+.ch:hover{background:var(--panel2)}
+.ch .no{grid-row:span 2;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 12px Inter,sans-serif;background:var(--panel2);border:1px solid var(--line2);color:var(--fg2)}
+.ch b{font-size:14.5px;font-weight:600;line-height:1.25}.ch small{color:var(--mu);font-size:12px;line-height:1.3}
+.ch.done .no{background:var(--acs);color:var(--ac);border-color:transparent}
+.ch[aria-current=true]{background:var(--acs)}.ch[aria-current=true] .no{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.sts{list-style:none;margin:2px 0 6px 46px;padding:0;display:grid;gap:2px}
+.st{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:6px 8px;border-radius:7px;font-size:13.5px;color:var(--fg2);min-height:36px}
+.st:hover{background:var(--panel2)}.st[aria-current=step]{color:var(--fg);font-weight:600}
+.st .bar{display:block;height:3px;border-radius:2px;background:var(--line);margin-top:5px;overflow:hidden}.st .bar i{display:block;height:100%;width:0;background:var(--ac)}
+.ch:focus-visible,.st:focus-visible,.btn:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 6px}
+.btn{height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);font:500 15px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--ac);color:var(--ac)}.btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acfg)}.btn.pri:hover{filter:brightness(1.1);color:var(--acfg)}
+.speed{margin-left:auto;display:flex;gap:4px;align-items:center;color:var(--mu);font-size:14px}
+.speed .btn{height:36px;padding:0 10px;font-size:14px}.speed .btn[aria-pressed=true]{background:var(--acs);color:var(--ac);border-color:var(--ac)}
+.where{margin:12px 0 0;color:var(--mu);font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.who{display:inline-block;padding:1px 9px;border-radius:99px;border:1px solid var(--line2);font-size:12px;color:var(--fg2)}
+.cap{margin:8px 0 0;padding:14px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--fg2);min-height:78px;max-width:100ch}
+.cap b{color:var(--fg)}
+.nlbar{position:sticky;top:0;z-index:5;background:var(--frame);color:var(--frame-fg);font:500 13px "JetBrains Mono",monospace}
+.nlbar .in{max-width:1320px;margin:0 auto;padding:10px max(3vw,16px);display:flex;gap:16px;align-items:center;justify-content:space-between}
+.nlbar a{color:var(--frame-fg);text-decoration:none}.nlbar a:hover{text-decoration:underline}.nlbar b{color:#4aa3ff;font-weight:600}
+.nlbar button{all:unset;cursor:pointer;border:1px solid #2b3b58;border-radius:8px;padding:4px 10px;color:var(--frame-fg)}
+.soon{display:inline-block;font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);background:var(--acs);border-radius:999px;padding:6px 12px;margin:0 0 12px}
+.note{color:var(--mu);font-size:13px;margin-top:18px;max-width:100ch}
+@media(max-width:1000px){.tour{grid-template-columns:1fr}.rail{min-height:0}.rail>ol{position:static;max-height:340px}}
+@media(max-width:760px){.speed{margin-left:0}}
+
+/* ---- the mock app ---- */
+.scr{position:absolute;left:0;right:0;top:40px;bottom:0}
+#s-lab,#s-login{top:0}
+.scr[hidden],[hidden]{display:none!important}
+.top{position:absolute;inset:0 0 auto 0;height:40px;background:var(--frame);color:var(--frame-fg);display:flex;align-items:center;gap:14px;padding:0 14px;font-weight:500;z-index:3;font-size:12.5px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-right:6px}
+#nav{display:flex;gap:14px;height:100%;align-items:center}
+.top .nav{color:var(--frame-mu);padding:11px 0}.top .nav.on{color:#fff;box-shadow:inset 0 -2px #4aa3ff}
+.top .r{margin-left:auto;display:flex;gap:12px;align-items:center;color:var(--frame-mu);font-size:12px}
+.ws{border:1px solid #2b3b58;border-radius:6px;padding:3px 8px;color:var(--frame-fg)}
+.av{width:24px;height:24px;border-radius:50%;background:#1d3a66;display:grid;place-items:center;color:#fff;font-size:11px}
+.bell{position:relative;display:grid;place-items:center;width:22px;height:22px}.bell em{position:absolute;right:-5px;top:-4px;min-width:14px;height:14px;border-radius:7px;background:#ff5f5f;color:#fff;font:600 9px/14px Inter;text-align:center;font-style:normal;padding:0 3px}
+.lb{position:absolute;left:0;right:0;top:40px;height:52px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px}
+.lb .crumb{font-size:11px;color:var(--mu)}.lb .nm{font-weight:600;font-size:14px;white-space:nowrap;display:flex;gap:5px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-size:12px;font-weight:500;color:var(--fg2);white-space:nowrap}
+.chip .mono{color:var(--mu)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line2);flex:none;display:inline-block}
+.dot.ok{background:var(--ok)}.dot.boot{background:var(--boot);animation:pulse 1s infinite}.dot.bad{background:var(--bad)}.dot.q{background:var(--mu)}
+@keyframes pulse{50%{opacity:.35}}
+.seg{display:inline-flex;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:2px}
+.seg span{padding:3px 8px;border-radius:6px;color:var(--fg2);font-weight:500;font-size:12px;white-space:nowrap}.seg span.on{background:var(--panel);color:var(--fg);box-shadow:var(--shadow)}
+.seg .n{color:var(--mu);font-weight:400;margin-left:3px}
+.acts{margin-left:auto;display:flex;gap:5px}
+.b{height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);font-weight:500;font-size:12px;display:inline-flex;align-items:center;gap:5px;color:var(--fg);white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:var(--acfg)}.b.on{border-color:var(--ac);color:var(--ac);background:var(--acs)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none}
+.mu{color:var(--mu)}
+.left{position:absolute;left:0;top:92px;bottom:0;width:200px;background:var(--panel);border-right:1px solid var(--line);padding:10px}
+.left .seg{width:100%}.left .seg span{flex:1;text-align:center}
+.inp{margin-top:10px;height:30px;border:1px solid var(--line2);border-radius:6px;padding:0 9px;display:flex;align-items:center;color:var(--mu);font-size:12px;background:var(--panel)}
+.inp .t{color:var(--fg)}.caret{width:1px;height:14px;background:var(--fg);margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tpl{margin-top:8px;display:flex;gap:10px;align-items:center;padding:8px;border-radius:8px;border:1px solid transparent;transition:background .2s,border-color .2s}
+.tpl.hi{background:var(--acs);border-color:var(--ac)}
+.tpl b{display:block;font-size:12px}.tpl small{display:block;color:var(--mu);font-size:10.5px}
+.eb{font-size:10px;font-weight:600;letter-spacing:.07em;color:var(--mu);margin:12px 0 6px;display:flex;justify-content:space-between}
+.nrow{display:flex;gap:8px;align-items:center;padding:5px 2px}.nrow b{display:block;font-size:12px}.nrow small{display:block;font-size:10.5px;color:var(--mu)}
+.cv{position:absolute;left:200px;right:0;top:92px;bottom:0;background-color:var(--canvas);background-image:radial-gradient(var(--grid) 1px,transparent 1.3px);background-size:18px 18px;overflow:hidden}
+.legend{position:absolute;left:10px;top:10px;display:flex;gap:6px}
+.ctools{position:absolute;right:10px;top:10px;display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px;box-shadow:var(--shadow)}
+.ctools span{width:26px;height:24px;display:grid;place-items:center;border-radius:5px;color:var(--fg2);font-size:12px;font-weight:600}.ctools span.on{background:var(--acs);color:var(--ac)}.ctools hr{width:1px;height:18px;border:0;background:var(--line);margin:3px 2px}
+.ann{position:absolute;border:1.5px dashed var(--ac);border-radius:14px;background:color-mix(in srgb,var(--ac) 5%,transparent);width:0;height:0;opacity:0;transition:width .8s,height .8s,opacity .2s}
+.ann span{position:absolute;left:12px;top:6px;font-weight:700;color:var(--ac);font-size:13px;white-space:nowrap}
+.node{position:absolute;width:90px;margin-left:-45px;display:flex;flex-direction:column;align-items:center;transition:left .7s cubic-bezier(.3,.7,.2,1),top .7s cubic-bezier(.3,.7,.2,1),transform .35s cubic-bezier(.3,1.5,.5,1);transform:scale(0)}
+.node.in{transform:scale(1)}
+.nbox{position:relative;width:56px;height:56px;border-radius:10px;display:grid;place-items:center;transition:box-shadow .2s,background .2s}
+.node.sel .nbox{box-shadow:0 0 0 2.5px var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.nst{position:absolute;right:-2px;top:-2px;width:13px;height:13px;border-radius:50%;border:2px solid var(--canvas);display:none}
+.nst.boot{display:block;background:var(--boot);animation:pulse 1s infinite}.nst.ok{display:block;background:var(--ok)}
+.inet{position:absolute;left:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;background:var(--ac);border:2px solid var(--canvas);display:none;place-items:center}.inet.on{display:grid}
+.hd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--mu);opacity:0;transition:opacity .2s}
+.node.hv .hd{opacity:1}
+.nlab{margin-top:4px;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--canvas) 90%,transparent);padding:0 4px;border-radius:4px}
+.ncap{font-size:11px;color:var(--fg2);line-height:1.2}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.ifl{font:500 10.5px "JetBrains Mono",monospace;fill:var(--fg2)}
+.lnl{font:600 10.5px Inter,sans-serif}
+.status{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font-size:11px;color:var(--mu);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.status i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:0}
+.dlg{position:absolute;left:50%;top:50%;width:330px;transform:translate(-50%,-46%) scale(.97);opacity:0;transition:.25s;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 40px rgba(10,20,40,.25);pointer-events:none;z-index:40}
+.dlg.on{opacity:1;transform:translate(-50%,-50%)}
+.dlg h3{margin:0;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.dlg h3 small{font-weight:400;color:var(--mu);font-size:11.5px}
+.dlg .bd{padding:12px 16px;display:grid;gap:9px}.dlg .row{display:flex;align-items:center;gap:10px}.dlg .row>span:first-child{width:40px;font-weight:600}
+.sel{flex:1;height:28px;border:1px solid var(--line2);border-radius:6px;padding:0 8px;display:flex;align-items:center;justify-content:space-between;background:var(--panel);font-size:12px;transition:border-color .2s,box-shadow .2s}
+.sel.f{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}.sel .ph{color:var(--mu)}
+.dlg .ft{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--panel2);border-radius:0 0 12px 12px;align-items:center}
+.frow{display:flex;align-items:center;gap:10px}.frow>span:first-child{width:112px;color:var(--fg2);font-size:12px;flex:none}
+.tick{display:flex;gap:8px;align-items:center;font-size:12px}.tick i{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:grid;place-items:center;font-style:normal;font-size:11px;color:var(--acfg);flex:none}.tick i.on{background:var(--ac);border-color:var(--ac)}.tick i.on::after{content:'✓'}
+.hint{font-size:11.5px;color:var(--mu)}
+.ta{font:11.5px/1.55 "JetBrains Mono",monospace;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:8px 10px;white-space:pre;height:120px;overflow:hidden}
+.pills{display:flex;flex-wrap:wrap;gap:5px}.pill{padding:3px 9px;border:1px solid var(--line2);border-radius:99px;font-size:11.5px;transition:.2s;white-space:nowrap}.pill.on{background:var(--acs);border-color:var(--ac);color:var(--ac)}
+.list{border:1px solid var(--line);border-radius:8px;overflow:hidden}.list>div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--line);font-size:12px;transition:opacity .4s,background .4s}.list>div:first-child{border-top:0}.list>div.new{background:var(--acs)}.list .sp{margin-left:auto}
+.menu{position:absolute;min-width:200px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px rgba(10,20,40,.22);padding:4px;opacity:0;transform:scale(.96);transform-origin:0 0;transition:.18s;pointer-events:none;z-index:45;font-size:12.5px}
+.menu.on{opacity:1;transform:none}
+.menu .h{padding:5px 9px 3px;color:var(--mu);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}.menu .it{padding:4px 9px;border-radius:6px;display:flex;gap:8px;align-items:center;transition:background .12s}.menu .it.hi{background:var(--acs);color:var(--ac)}.menu .it.red{color:var(--bad)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+.pop{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 40px rgba(10,20,40,.22);padding:4px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:45;font-size:12.5px}.pop.on{opacity:1}
+.pop .it{padding:6px 9px;border-radius:6px;display:flex;gap:8px;align-items:center;justify-content:space-between}.pop .it.hi{background:var(--acs);color:var(--ac)}
+.toast{position:absolute;right:16px;top:52px;z-index:46;background:var(--frame);color:#fff;padding:9px 14px;border-radius:9px;font-size:12.5px;opacity:0;transform:translateY(-8px);transition:.25s;box-shadow:var(--shadow);display:flex;gap:8px;align-items:center}.toast.on{opacity:1;transform:none}
+.insp{position:absolute;right:0;top:92px;bottom:0;width:230px;background:var(--panel);border-left:1px solid var(--line);padding:14px;transform:translateX(100%);transition:transform .35s;z-index:1}
+.insp.on{transform:none}
+.insp .k{font-size:11px;color:var(--mu)}.insp h4{margin:2px 0 8px;font-size:18px}
+.insp .facts{margin-top:14px;display:grid;grid-template-columns:70px 1fr;gap:4px 8px;font-size:11.5px}.insp .facts span:nth-child(odd){color:var(--mu)}
+.view{position:absolute;left:200px;right:0;top:92px;bottom:0;background:var(--bg);padding:16px 18px;z-index:2}
+.chatp{position:absolute;right:0;top:92px;bottom:0;width:270px;background:var(--panel);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .35s;z-index:4;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.chatp.on{transform:none}
+.chatp header{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between}
+.msgs{flex:1;padding:10px 12px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end;overflow:hidden}
+.msg{max-width:88%;padding:7px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12px}.msg small{display:block;color:var(--mu);font-size:10.5px}.msg.me{align-self:flex-end;background:var(--acs);border-color:transparent}
+.dock{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--cbg);transition:height .4s cubic-bezier(.3,.7,.2,1);overflow:hidden;color:var(--cfg);z-index:3}
+.dock.on{height:230px}
+.dbar{height:32px;background:var(--cbar);display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px;border-bottom:1px solid var(--cline)}
+.dtabs{display:flex;gap:2px;align-items:flex-end;height:100%}
+.dtab{width:116px;height:26px;border-radius:6px 6px 0 0;background:var(--ctab);color:var(--cmu);display:flex;align-items:center;gap:6px;padding:0 10px;font:12px "JetBrains Mono",monospace;white-space:nowrap}
+.dtab.on{background:var(--cbg);color:var(--cfg);box-shadow:inset 0 2px #4aa3ff}.dtab.ctab{width:150px}
+.dtab .dot{width:7px;height:7px}
+.dtools{display:flex;gap:4px;align-items:center;align-self:center;color:var(--cmu);font-size:11.5px}.dtools span{padding:2px 8px;border-radius:5px;border:1px solid var(--cline);white-space:nowrap}.dtools span.on{color:#fff;border-color:#4aa3ff;background:#1d2b40}
+.terms{display:flex;height:198px}
+.term{flex:1;padding:8px 12px;font:12.5px/1.5 "JetBrains Mono",monospace;white-space:pre;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#term2{display:none;border-left:1px solid var(--cline)}.dock.split #term2{display:flex}
+.term .pr{color:#7fd1ff}.term .ok{color:#5ee08a}.term .ip{color:#f0c674}.term .er{color:#ff7b7b}.term .cur{display:inline-block;width:7px;height:14px;background:var(--cfg);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.capv{height:198px;display:flex;flex-direction:column;font:11.5px "JetBrains Mono",monospace}
+.capbar{display:flex;gap:6px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--cline);font-family:Inter,sans-serif;font-size:11.5px}
+.capbar .f{flex:1;height:24px;border:1px solid var(--cline);border-radius:5px;padding:0 8px;display:flex;align-items:center;font-family:"JetBrains Mono",monospace;color:var(--cfg)}
+.capbar .cb{flex:none;white-space:nowrap;padding:3px 9px;border:1px solid var(--cline);border-radius:5px;color:var(--cfg)}.capbar .live{flex:none;white-space:nowrap;color:#ff7b7b}
+.prow{display:grid;grid-template-columns:40px 70px 100px 100px 60px 1fr;gap:6px;padding:2px 10px;color:var(--cfg)}.prow.h{color:var(--cmu)}.prow.rq{background:#1b2533}.prow.rp{background:#18261d}
+.cursor{position:absolute;left:480px;top:300px;width:22px;height:22px;z-index:50;transition-property:left,top;transition-timing-function:cubic-bezier(.45,.05,.3,1);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.ripple{position:absolute;z-index:49;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--ac);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.pkt{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent);opacity:0;z-index:2}
+/* sign-in */
+#s-login{z-index:6;background:radial-gradient(circle at 25% 15%,#1d3a66,#0f1a2b 62%);display:grid;place-items:center}
+.lcard{width:340px;background:var(--panel);border-radius:14px;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.lcard h2{font-size:18px;margin:16px 0 4px}.lcard p{margin:0 0 6px;color:var(--fg2);font-size:12.5px}
+.lbl{font-size:11.5px;color:var(--fg2);margin:10px 0 4px;font-weight:500}
+.fld{height:36px;border:1px solid var(--line2);border-radius:7px;padding:0 10px;display:flex;align-items:center;font-size:13px;transition:.2s}.fld.f{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.bigb{height:38px;border-radius:8px;border:1px solid var(--line2);display:grid;place-items:center;font-weight:600;margin-top:12px;font-size:13px}.bigb.p{background:var(--ac);color:var(--acfg);border-color:var(--ac);margin-top:16px}
+.or{text-align:center;color:var(--mu);font-size:11px;margin-top:10px}
+.otp{display:flex;gap:7px;justify-content:center;margin:16px 0 4px}.otp i{width:38px;height:46px;border:1px solid var(--line2);border-radius:8px;display:grid;place-items:center;font:500 20px "JetBrains Mono",monospace;font-style:normal;transition:.15s}.otp i.f{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+/* app pages */
+.pg{position:absolute;inset:0;background:var(--bg);display:flex}
+.side{width:200px;background:var(--panel);border-right:1px solid var(--line);padding:12px 10px;flex:none}
+.side .it{padding:7px 10px;border-radius:7px;display:flex;justify-content:space-between;color:var(--fg2);font-size:12.5px}.side .it.on{background:var(--acs);color:var(--ac);font-weight:600}.side .it small{color:var(--mu)}
+.main{flex:1;padding:16px 20px;overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;align-items:center;gap:6px}.ph h2{margin:0 auto 0 0;font-size:19px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tr{display:grid;align-items:center;padding:0 12px;height:38px;border-top:1px solid var(--line);gap:10px;font-size:12.5px;transition:background .25s}.tr>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.h{border-top:0;height:30px;background:var(--panel2);color:var(--mu);font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.tr.hv{background:var(--panel2)}.tr.new{background:var(--acs)}
+.rowacts{display:flex;gap:4px;justify-content:flex-end;opacity:0;transition:opacity .2s}.tr.hv .rowacts{opacity:1}
+.cb{width:15px;height:15px;border:1.5px solid var(--line2);border-radius:4px;display:inline-block}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);font-size:12.5px}.tabs span{padding:6px 0;color:var(--fg2)}.tabs span.on{color:var(--ac);box-shadow:inset 0 -2px var(--ac);font-weight:600}
+.tg{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;font-size:11px;background:var(--panel2);border:1px solid var(--line);color:var(--fg2)}.tg.ac{background:var(--acs);color:var(--ac);border-color:transparent}.tg.ok{color:var(--ok)}.tg.warn{color:var(--boot)}
+.grid{display:grid;gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:box-shadow .2s,border-color .2s}.card.hi{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.tcard{display:flex;gap:10px;align-items:center}.tcard b{display:block;font-size:12.5px}.tcard small{display:block;color:var(--mu);font-size:11px}
+.seat b{display:flex;justify-content:space-between;font-size:12.5px}.seat small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
+.pbar{height:5px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .8s}
+.pbar.ac i{background:var(--ac)}
+.tile b{display:block;font-size:22px;line-height:1.1}.tile small{color:var(--mu);font-size:11.5px}
+.doc h3{margin:0 0 6px;font-size:17px}.doc p{margin:0 0 10px;color:var(--fg2);font-size:12.5px}.doc .bars i{display:block;height:9px;border-radius:4px;background:var(--line);margin:7px 0}
+@media(prefers-reduced-motion:reduce){.node,.cursor,.dock,.dlg,.menu,.insp,.chatp,.ann,.pbar i,.toast{transition:none!important}.dot.boot,.nst.boot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="tour">
+<div>
+<div class="stagewrap" id="sw"><div class="stage" id="st" aria-label="Animated walkthrough of Labernetes" role="img">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <g id="rtr"><circle cx="24" cy="24" r="21" fill="#e8590c"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M12 18h20"/><path d="M36 30H16"/></g><g fill="#fff"><path d="M30 13l7 5-7 5z"/><path d="M18 25l-7 5 7 5z"/></g></g>
+    <g id="swi"><rect x="3" y="9" width="42" height="30" rx="7" fill="#1971c2"/><g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M12 19h22M30 15l4 4-4 4M36 29H14M18 25l-4 4 4 4"/></g></g>
+    <g id="fw"><rect x="4" y="6" width="40" height="36" rx="7" fill="#c92a2a"/><g stroke="#fff" stroke-width="2.4"><path d="M4 18h40M4 30h40M18 6v12M30 18v12M18 30v12"/></g></g>
+    <g id="host"><rect x="6" y="8" width="36" height="24" rx="4" fill="#495057"/><rect x="10" y="12" width="28" height="16" rx="2" fill="#adb5bd"/><path d="M17 40h14M24 32v8" stroke="#495057" stroke-width="3.5" stroke-linecap="round"/></g>
+    <g id="wan"><circle cx="24" cy="24" r="21" fill="#7048e8"/><g stroke="#fff" stroke-width="2.6" fill="none"><circle cx="24" cy="24" r="11"/><path d="M13 24h22M24 13c-5 6-5 16 0 22M24 13c5 6 5 16 0 22"/></g></g>
+  </defs></svg>
+
+  <!-- top bar (every page but sign-in) -->
+  <div class="top" id="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#4aa3ff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M8 8l10 5-10 5"/><circle cx="8" cy="8" r="2" fill="#fff"/><circle cx="18" cy="13" r="2" fill="#fff"/><circle cx="8" cy="18" r="2" fill="#fff"/></g></svg>Labernetes</div>
+    <div id="nav"></div>
+    <div class="r"><span class="bell" id="bell"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg><em id="belln" hidden>1</em></span><span>Workspace</span><span class="ws" id="ws">Personal ▾</span><span class="av" id="av">A</span><span id="so">Sign out</span></div>
+  </div>
+
+  <!-- 1. sign-in -->
+  <div class="scr" id="s-login"><div class="lcard">
+    <div class="logo" style="color:var(--fg)"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#4aa3ff"/><g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M8 8l10 5-10 5"/><circle cx="8" cy="8" r="2" fill="#fff"/><circle cx="18" cy="13" r="2" fill="#fff"/><circle cx="8" cy="18" r="2" fill="#fff"/></g></svg>Labernetes</div>
+    <div id="lpw"><h2>Sign in</h2>
+      <div class="lbl">User name</div><div class="fld" id="fu"><span class="t"></span></div>
+      <div class="lbl">Password</div><div class="fld" id="fp"><span class="t"></span></div>
+      <div class="bigb p" id="lsign">Sign in</div><div class="or">or</div><div class="bigb" id="lsso">Sign in with single sign-on</div></div>
+    <div id="l2fa" hidden><h2>Two-factor sign-in</h2><p>Type the 6-digit code from your authenticator app.</p>
+      <div class="otp" id="otp"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="bigb p" id="lver">Verify</div><div class="or">Lost your phone? Use a recovery code.</div></div>
+  </div></div>
+
+  <!-- 2. labs list -->
+  <div class="scr" id="s-labs" hidden><div class="pg">
+    <div class="side"><div class="eb"><span>FOLDERS</span><span>+</span></div><div id="folders"></div></div>
+    <div class="main">
+      <div class="ph"><h2>Labs</h2><div class="inp" id="lf" style="margin:0;width:170px"><span class="t"></span><span class="ph mu">Filter labs…</span></div><span class="b">New folder</span><span class="b" id="bImport">Import…</span><span class="b">Share workspace</span><span class="b p" id="bNew">New lab</span></div>
+      <div class="tbl"><div class="tr h" style="grid-template-columns:var(--lc)"><i class="cb"></i><span>Name</span><span>State</span><span>Nodes</span><span>Owner</span><span>Updated</span><span></span></div><div id="lrows"></div></div>
+    </div></div></div>
+
+  <!-- 3. lab page -->
+  <div class="scr" id="s-lab" hidden>
+  <div class="lb">
+    <div><div class="crumb">Labs · <span id="saved">saved</span></div><div class="nm">My first lab<svg id="lock" hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div></div>
+    <span class="chip" id="chip"><i class="dot" id="chipdot"></i><span id="chiptx">Not deployed</span></span>
+    <span class="chip" id="timer" hidden>⏱ <span class="mono" id="timerv">2:00:00</span></span>
+    <div class="seg"><span id="vO">Overview</span><span class="on" id="vD">Diagram</span><span id="vC">Connections<span class="n" id="conn">0</span></span><span id="vT">Tasks</span></div>
+    <div class="acts" id="acts"></div>
+  </div>
+  <div class="left">
+    <div class="seg"><span class="on" id="tNodes">Nodes <span class="n" id="ncount">0</span></span><span id="tAdd">Add node</span></div>
+    <div id="pNodes">
+      <div class="inp">Filter nodes…</div>
+      <div class="eb" id="nhead" hidden><span>FRROUTING</span><span id="nh2">0</span></div>
+      <div id="nlist"></div>
+    </div>
+    <div id="pAdd" hidden>
+      <div class="inp" id="qbox"><span class="t" id="q"></span><span class="caret"></span><span id="qph">Search devices…</span></div>
+      <div class="tpl" id="frr"><svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><use href="#rtr"/></svg><div><b>FRRouting</b><small>Linux router · frr</small></div></div>
+    </div>
+  </div>
+  <div class="cv" id="cv">
+    <div class="ann" id="ann"><span id="annt"></span></div>
+    <div class="legend"><span class="chip" id="lg" style="opacity:0;transition:.3s"><svg width="18" height="4" aria-hidden="true"><path d="M0 2h18" stroke="var(--ac)" stroke-width="2"/></svg>link <span class="mono">1</span></span></div>
+    <div class="ctools"><span id="t-text">T</span><span id="t-rect">▭</span><span>◯</span><span>╱</span><span>⌖</span><span>▣</span><hr><span>↶</span><span>↷</span></div>
+    <svg class="links" id="links" aria-hidden="true">
+      <line id="ln" x1="0" y1="0" x2="0" y2="0" stroke="var(--ac)" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+      <text class="ifl" id="if1" opacity="0">eth1</text><text class="ifl" id="if2" opacity="0">eth1</text>
+      <text class="lnl" id="lnl" text-anchor="middle" opacity="0"></text>
+    </svg>
+    <div class="status"><span>Hover to trace links · click for details · right-click for actions</span><span><i style="background:var(--ok)"></i>Running</span><span><i style="background:var(--boot)"></i>Booting</span></div>
+    <div class="pkt" id="pkt"></div>
+    <div class="dlg" id="dlg"><h3>New link</h3><div class="bd">
+      <div class="row"><span>R1</span><div class="sel mono">eth1 <small>▾</small></div></div>
+      <div class="row"><span>R2</span><div class="sel mono">eth1 <small>▾</small></div></div></div>
+      <div class="ft"><span class="b">Cancel</span><span class="b p" id="addlink">Add link</span></div></div>
+  </div>
+  <div class="view" id="vConn" hidden><div class="tbl"><div class="tr h" style="grid-template-columns:1fr 1fr 90px 110px 90px"><span>End A</span><span>End B</span><span>State</span><span>Impairment</span><span>Capture</span></div>
+    <div class="tr" id="crow" style="grid-template-columns:1fr 1fr 90px 110px 90px"><span><b>R1</b> <span class="mono mu">eth1</span></span><span><b>R2</b> <span class="mono mu">eth1</span></span><span><i class="dot ok"></i> up</span><span class="mu">none</span><span class="mu">—</span></div></div>
+    <p class="hint" style="margin-top:10px">Every link with both ends and their interfaces. Right-click a row for the same actions as on the canvas.</p></div>
+  <div class="view" id="vTasks" hidden><div class="ph" style="margin-bottom:10px"><h2 style="font-size:16px">Workbook · BGP basics</h2><span class="tg ac" id="tscore">0 of 3 done</span></div>
+    <div class="grid" id="tasks"></div></div>
+  <div class="insp" id="insp"><div class="k">● running · FRRouting</div><h4>R2</h4>
+    <div style="display:flex;gap:6px"><span class="b p" id="icons">Console</span><span class="b">Stop</span><span class="b">Restart</span></div>
+    <div class="facts"><span>Template</span><span>FRRouting</span><span>Image</span><span class="mono">frr:10.1</span><span>Ports</span><span class="mono">eth1 → R1 eth1</span></div></div>
+  <div class="chatp" id="chatp"><header>Lab chat <span class="mu">×</span></header><div class="msgs" id="msgs"></div><div style="padding:10px;border-top:1px solid var(--line)"><div class="inp" id="chin" style="margin:0"><span class="t"></span><span class="ph mu">Write a message…</span></div></div></div>
+  <div class="dock" id="dock"><div class="dbar"><div class="dtabs" id="dtabs"></div><div class="dtools"><span id="dAll">All consoles ▾</span><span id="dSplit">◫ Split</span><span id="dTile">▦</span><span id="dAa">Aa</span><span>–</span></div></div>
+    <div class="terms" id="terms"><div class="term" id="term"></div><div class="term" id="term2"></div></div>
+    <div class="capv" id="capv" hidden><div class="capbar"><span class="live">● Live <span class="mono" id="capt">0:00</span></span><span class="f" id="capf">icmp</span><span class="cb">Apply</span><span class="cb">Stop</span><span class="cb" id="dlpcap">Download pcap</span></div>
+      <div class="prow h"><span>No.</span><span>Time</span><span>Source</span><span>Destination</span><span>Proto</span><span>Info</span></div><div id="prows"></div></div>
+  </div>
+  </div>
+
+  <!-- 10. classes -->
+  <div class="scr" id="s-classes" hidden><div class="pg"><div class="main">
+    <div class="ph"><h2>Classes</h2><span class="b">Start all</span><span class="b">Stop all</span><span class="b">End class…</span></div>
+    <div class="card" style="display:flex;gap:16px;align-items:center"><div><b style="font-size:15px">CCNA week 3</b><div class="hint">From "My first lab" · group ccna-students · timer 2 h</div></div><span class="tg ac" id="clsum">0 of 12 running</span><span class="tg" style="margin-left:auto">Tasks done <b id="cltasks" style="margin-left:4px">0</b></span></div>
+    <div class="grid" id="seats" style="grid-template-columns:repeat(6,1fr)"></div>
+  </div></div></div>
+
+  <!-- 11. admin pages -->
+  <div class="scr" id="s-users" hidden><div class="pg"><div class="main">
+    <div class="ph"><h2>Users</h2><span class="b">New group</span><span class="b p">New user</span></div>
+    <div class="tabs"><span class="on">Users</span><span>Groups</span><span>Workspaces</span><span>Sign-in policy</span><span>Directory</span><span>Allowed networks</span></div>
+    <div class="tbl"><div class="tr h" style="grid-template-columns:var(--uc)"><span>Name</span><span>Sign-in</span><span>Roles</span><span>2FA</span><span>Status</span><span></span></div><div id="urows"></div></div>
+  </div></div></div>
+  <div class="scr" id="s-templates" hidden><div class="pg"><div class="main">
+    <div class="ph"><h2>Templates</h2><div class="inp" style="margin:0;width:170px">Search templates…</div><span class="b p">New template</span></div>
+    <div class="grid" id="tgrid" style="grid-template-columns:repeat(4,1fr)"></div>
+  </div></div></div>
+  <div class="scr" id="s-cluster" hidden><div class="pg"><div class="main">
+    <div class="ph"><h2>Cluster</h2><span class="tg ok">● Healthy</span></div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)"><div class="card tile"><small>Lab nodes running</small><b id="kn">0</b></div><div class="card tile"><small>CPU requested</small><b id="kc">0%</b></div><div class="card tile"><small>Memory requested</small><b id="km">0%</b></div></div>
+    <div class="tbl"><div class="tr h" style="grid-template-columns:var(--kc)"><span>Worker</span><span>Role</span><span>CPU</span><span>Memory</span><span>Lab nodes</span></div><div id="krows"></div></div>
+  </div></div></div>
+  <div class="scr" id="s-monitor" hidden><div class="pg"><div class="main">
+    <div class="ph"><h2>Monitoring</h2><span class="tg">Last hour</span></div>
+    <div class="tabs"><span>MCP requests</span><span class="on">Lab connections</span><span>Internet</span><span>Sessions</span></div>
+    <div class="grid" id="mtiles" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="tbl"><div class="tr h" style="grid-template-columns:var(--mc)"><span>Time</span><span>From</span><span>To</span><span>Destination</span><span>Result</span></div><div id="mrows"></div></div>
+  </div></div></div>
+
+  <!-- 12. guides -->
+  <div class="scr" id="s-guides" hidden><div class="pg">
+    <div class="side"><div class="eb"><span>GUIDES</span></div><div class="it on" id="g-user">User guide</div><div class="it">API guide</div><div class="it">System guide <small>admin</small></div><div class="it" id="g-tour">▶ Getting started <small>tour</small></div></div>
+    <div class="main doc"><h3>User guide</h3><p>Labernetes lets you build and run network labs from your web browser…</p><div class="bars"><i style="width:92%"></i><i style="width:85%"></i><i style="width:60%"></i></div><h3 style="margin-top:14px;font-size:14px">Words you will see</h3><div class="bars"><i style="width:80%"></i><i style="width:88%"></i><i style="width:70%"></i><i style="width:76%"></i></div><h3 style="margin-top:14px;font-size:14px">Your first lab</h3><div class="bars"><i style="width:90%"></i><i style="width:64%"></i></div></div>
+  </div></div>
+
+  <!-- shared overlays -->
+  <div class="dlg" id="dx"></div>
+  <div class="menu" id="menu"></div>
+  <div class="pop" id="pop"></div>
+  <div class="toast" id="toast"></div>
+  <svg class="cursor" id="cur" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l15 9-6.5 1.4L8.5 19z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div></div>
+
+<div class="ctl">
+  <button class="btn pri" id="play" type="button">Pause</button>
+  <button class="btn" id="prev" type="button">‹ Step</button>
+  <button class="btn" id="next" type="button">Step ›</button>
+  <button class="btn" id="again" type="button">Replay all</button>
+  <div class="speed">Speed <button class="btn" data-s="0.6" aria-pressed="false" type="button">Slow</button><button class="btn" data-s="1" aria-pressed="true" type="button">Normal</button><button class="btn" data-s="1.8" aria-pressed="false" type="button">Fast</button></div>
+</div>
+<div class="where" id="where"></div>
+<p class="cap" id="cap"></p>
+</div>
+<nav class="rail" aria-label="Chapters"><ol id="rail"></ol></nav>
+</div>
+
+<p class="note">This is an animated preview, not a live system: the names, labs and numbers in it are examples. More on Labernetes soon.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id), st=$('st'), sw=$('sw');
+let K=1;const fit=()=>{K=sw.clientWidth/960;st.style.transform=`scale(${K})`};new ResizeObserver(fit).observe(sw);fit();
+st.style.setProperty('--lc','22px 1.6fr 120px 60px 80px 90px 120px');
+st.style.setProperty('--uc','1.3fr 110px 1.8fr 110px 80px 70px');
+st.style.setProperty('--kc','1fr 100px 1.3fr 1.3fr 90px');
+st.style.setProperty('--mc','70px 1fr 1fr 130px 90px');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let speed=1,run=0,playing=true,cur=0;
+const STOP={};
+const sleep=(ms,id)=>new Promise((res,rej)=>setTimeout(()=>id!==run?rej(STOP):res(),RM?Math.min(ms,60):ms/speed));
+const q=s=>typeof s==='string'?st.querySelector(s):s;
+function pos(s){const e=q(s),r=e.getBoundingClientRect(),b=st.getBoundingClientRect();return{x:(r.left-b.left+r.width/2)/K,y:(r.top-b.top+r.height/2)/K}}
+const curEl=$('cur');
+async function move(x,y,id,ms=700){curEl.style.transitionDuration=(RM?0:ms/speed)+'ms';curEl.style.left=x+'px';curEl.style.top=y+'px';await sleep(ms+40,id)}
+async function to(s,id,ms=650,dx=0,dy=0){const p=pos(s);await move(p.x+dx-3,p.y+dy-2,id,ms)}
+async function click(id){const r=document.createElement('div');r.className='ripple';r.style.left=parseFloat(curEl.style.left)+3+'px';r.style.top=parseFloat(curEl.style.top)+2+'px';st.appendChild(r);setTimeout(()=>r.remove(),700);await sleep(260,id)}
+async function tap(s,id,ms){await to(s,id,ms);await click(id)}
+async function typeIn(setter,txt,id,ms=70){for(let i=1;i<=txt.length;i++){setter(txt.slice(0,i));await sleep(ms,id)}}
+const setT=(s,v)=>{const e=q(s);e.querySelector('.t').textContent=v;const ph=e.querySelector('.ph');if(ph)ph.hidden=!!v};
+async function typeF(s,txt,id,ms=65){q(s).classList.add('f');await typeIn(v=>setT(s,v),txt,id,ms);q(s).classList.remove('f')}
+
+/* screens and chrome */
+function scene(n){st.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!=='s-'+n);$('top').hidden=n==='login'}
+let ADMIN=false;
+function nav(active,admin=ADMIN){ADMIN=admin;const items=['Labs','Classes','Guides',...(admin?['Templates','Cluster','Users','System','Monitoring']:[])];$('nav').innerHTML=items.map(n=>`<span class="nav ${n===active?'on':''}" id="n-${n}">${n}</span>`).join('')}
+const ws=n=>{$('ws').textContent=n+' ▾'};
+/* overlays */
+const D=(t,body,foot='')=>`<h3>${t}</h3><div class="bd">${body}</div>${foot?`<div class="ft">${foot}</div>`:''}`;
+const F=(label,val,idv='',ph=false)=>`<div class="frow"><span>${label}</span><div class="sel" ${idv?`id="${idv}"`:''}><span class="t">${ph?'':val}</span>${ph?`<span class="ph">${val}</span>`:''}</div></div>`;
+const T=(label,on,idv='')=>`<div class="tick" ${idv?`id="${idv}"`:''}><i class="${on?'on':''}"></i>${label}</div>`;
+function dlg(html,w=380){const d=$('dx');d.style.width=w+'px';d.innerHTML=html;d.classList.add('on')}
+const undlg=()=>$('dx').classList.remove('on');
+function menu(x,y,html){const m=$('menu');m.innerHTML=html;m.style.left=x+'px';m.style.top=y+'px';m.classList.add('on')}
+const unmenu=()=>$('menu').classList.remove('on');
+function pop(x,y,html,w=210){const p=$('pop');p.innerHTML=html;p.style.left=x+'px';p.style.top=y+'px';p.style.width=w+'px';p.classList.add('on')}
+const unpop=()=>$('pop').classList.remove('on');
+let toastT;function toast(t){const e=$('toast');e.innerHTML='<span style="color:#5ee08a">✓</span>'+t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600/speed)}
+function clean(){undlg();unmenu();unpop();$('toast').classList.remove('on');$('dlg').classList.remove('on')}
+const hi=(s,on=true)=>q(s).classList.toggle('hi',on);
+async function hover(sel,id,ms=420){await to(sel,id,ms);q(sel).parentElement.querySelectorAll('.hi').forEach(e=>e.classList.remove('hi'));hi(sel);await sleep(160,id)}
+
+/* labs list */
+const LABS={Personal:[['Scratch pad','','Not deployed',2,'Ana','yesterday'],['OSPF practice','','Stopped',3,'Ana','3 days ago']],
+ Training:[['OSPF basics','Networking 101','Not deployed',4,'Ben','2 h ago'],['VLANs and trunks','Networking 101','Running',6,'Ben','today'],['BGP route reflectors','CCNP','Running',8,'Chen','today'],['BGP communities','CCNP','Stopped',5,'Chen','yesterday',1],['MPLS L3VPN','CCNP','Not deployed',12,'Ana','last week'],['Scratch','Sandbox','Not deployed',1,'Ana','last week']]};
+let LW='Personal',LF='All labs',LQ='',EXTRA=[];
+const stateTag=s=>`<span class="tg ${s==='Running'?'ok':''}"><i class="dot ${s==='Running'?'ok':s==='Stopped'?'q':''}"></i>${s}</span>`;
+const lockSvg='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" style="margin-left:5px;vertical-align:-1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function labs(newName){const all=[...LABS[LW],...(LW==='Training'?EXTRA:[])];
+ const fs=LW==='Training'?['All labs','Networking 101','CCNP','Sandbox']:['All labs'];
+ $('folders').innerHTML=fs.map(f=>`<div class="it ${f===LF?'on':''}" id="f-${f.replace(/\W/g,'')}">${f}<small>${f==='All labs'?all.length:all.filter(r=>r[1]===f).length}</small></div>`).join('');
+ const list=all.filter(r=>(LF==='All labs'||r[1]===LF)&&r[0].toLowerCase().includes(LQ));
+ $('lrows').innerHTML=list.map((r,i)=>`<div class="tr ${r[0]===newName?'new':''}" id="lr${i}" style="grid-template-columns:var(--lc)"><i class="cb"></i><b>${r[0]}${r[6]?lockSvg:''}</b><span>${stateTag(r[2])}</span><span class="mono">${r[3]}</span><span>${r[4]}</span><span class="mu">${r[5]}</span><span class="rowacts"><span class="b" id="lrs${i}">Share</span><span class="b">Delete</span></span></div>`).join('');
+ setT('#lf',LQ)}
+
+/* lab page */
+const P={R1:{x:430,y:250},R2drop:{x:520,y:330},R2:{x:720,y:250}};
+const LM={x:(P.R1.x+P.R2.x)/2,y:P.R1.y};
+const nodes={};
+function mkNode(n){const d=document.createElement('div');d.className='node';d.innerHTML=`<div class="nbox"><svg width="46" height="46" viewBox="0 0 48 48"><use href="#rtr"/></svg><i class="nst"></i><i class="inet"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 5-4 13 0 18M12 3c4 5 4 13 0 18"/></svg></i>${['top:-4px;left:24px','right:-4px;top:24px','bottom:-4px;left:24px','left:-4px;top:24px'].map(s=>`<i class="hd" style="${s}"></i>`).join('')}</div><div class="nlab">${n}</div><div class="ncap"></div>`;$('cv').appendChild(d);nodes[n]=d;return d}
+function place(n,p){const d=nodes[n]||mkNode(n);d.style.left=(p.x-200)+'px';d.style.top=(p.y-92-28)+'px'}
+const show=(n,on=true)=>nodes[n].classList.toggle('in',on);
+let RUN=false;
+function setActs(kind){RUN=kind==='run';$('acts').innerHTML='<span class="b" id="bChat">Chat</span>'+(kind==='design'?'<span class="b p" id="deploy">Deploy</span>':'<span class="b">Start</span><span class="b">Stop</span><span class="b p" id="bCons">Consoles</span>')+'<span class="b" id="bShare">Share</span><span class="b" id="more">More ▾</span>'}
+function chip(kind,txt){$('chipdot').className='dot '+(kind||'');$('chiptx').innerHTML=txt}
+function nodeList(items){$('nhead').hidden=!items.length;$('nh2').textContent=items.length;$('ncount').textContent=items.length;$('nlist').innerHTML=items.map(([n,s])=>`<div class="nrow"><i class="dot ${s==='Running'?'ok':s==='Booting'?'boot':''}"></i><div><b>${n}</b><small>${s}</small></div></div>`).join('')}
+function nstate(n,s){nodes[n].querySelector('.nst').className='nst '+(s||'')}
+function tab(which){$('tNodes').classList.toggle('on',which==='nodes');$('tAdd').classList.toggle('on',which==='add');$('pNodes').hidden=which!=='nodes';$('pAdd').hidden=which!=='add'}
+function query(t){$('q').textContent=t;$('qph').hidden=!!t}
+function link(on,x2,y2){const l=$('ln');const a=P.R1;l.setAttribute('x1',a.x-200+28);l.setAttribute('y1',a.y-92);l.setAttribute('x2',(x2??P.R2.x-28)-200);l.setAttribute('y2',(y2??P.R2.y)-92);l.setAttribute('opacity',on?1:0)}
+function ifl(on){const y=P.R1.y-92-8;$('if1').setAttribute('x',P.R1.x-200+34);$('if1').setAttribute('y',y);$('if2').setAttribute('x',P.R2.x-200-62);$('if2').setAttribute('y',y);$('if1').setAttribute('opacity',on?1:0);$('if2').setAttribute('opacity',on?1:0);$('lg').style.opacity=on?1:0}
+function lnStyle(k,label=''){const l=$('ln'),t=$('lnl');const c=k==='imp'?'var(--imp)':k==='sus'?'var(--mu)':'var(--ac)';l.setAttribute('stroke',c);l.setAttribute('stroke-dasharray',k==='sus'?'6 6':k==='imp'?'10 4':'');t.textContent=label;t.setAttribute('x',LM.x-200);t.setAttribute('y',LM.y-92+18);t.setAttribute('fill',c);t.setAttribute('opacity',label?1:0)}
+function view(v){['O','D','C','T'].forEach(k=>$('v'+k).classList.toggle('on',k===v));$('vConn').hidden=v!=='C';$('vTasks').hidden=v!=='T'}
+function ann(on,label=''){const a=$('ann');a.style.left=(P.R1.x-200-80)+'px';a.style.top=(P.R1.y-92-66)+'px';a.style.opacity=on?1:0;a.style.width=on?(P.R2.x-P.R1.x+160)+'px':'0';a.style.height=on?'150px':'0';$('annt').textContent=label}
+const inet=(n,on)=>nodes[n].querySelector('.inet').classList.toggle('on',on);
+const ncap=(n,t)=>{nodes[n].querySelector('.ncap').textContent=t};
+function dock(tabs,active){$('dock').classList.toggle('on',!!tabs.length);$('dtabs').innerHTML=tabs.map(t=>`<span class="dtab ${t===active?'on':''} ${t.startsWith('⏺')?'ctab':''}" id="dt-${t.replace(/\W/g,'')}"><i class="dot ${t.startsWith('⏺')?'bad':'ok'}"></i>${t.replace('⏺ ','')}<span style="margin-left:auto;opacity:.5">×</span></span>`).join('');const capOn=active&&active.startsWith('⏺');$('capv').hidden=!capOn;$('terms').hidden=capOn}
+let lines=[];
+function term(ls){lines=ls;render(false)}
+function render(caret=true){$('term').innerHTML='<div>'+lines.slice(-14).map((l,i,a)=>l+(caret&&i===a.length-1?'<span class="cur"></span>':'')).join('\n')+'</div>'}
+async function typeTerm(prompt,cmd,id){lines.push(`<span class="pr">${prompt}</span>`);const k=lines.length-1;for(let i=1;i<=cmd.length;i++){lines[k]=`<span class="pr">${prompt}</span>${cmd.slice(0,i)}`;render();await sleep(38,id)}await sleep(220,id)}
+const say=(...l)=>{lines.push(...l);render()};
+async function packet(id,ms=650){const pk=$('pkt'),a={x:P.R2.x-200-28,y:P.R2.y-92},b={x:P.R1.x-200+28,y:P.R1.y-92};for(const [f,t] of [[a,b],[b,a]]){const t0=performance.now(),d=ms/speed;pk.style.opacity=1;await new Promise((res,rej)=>{const g=()=>{if(id!==run)return rej(STOP);const k=Math.min(1,(performance.now()-t0)/(RM?1:d));pk.style.left=f.x+(t.x-f.x)*k+'px';pk.style.top=f.y+(t.y-f.y)*k+'px';k<1?requestAnimationFrame(g):res()};g()})}pk.style.opacity=0;await sleep(200,id)}
+const R1OUT=['<span class="pr">R1# </span>configure terminal','<span class="pr">R1(config)# </span>interface eth1','<span class="pr">R1(config-if)# </span>ip address <span class="ip">10.0.0.1/30</span>','<span class="pr">R1(config-if)# </span>end','<span class="pr">R1# </span>show interface brief','Interface   Status  VRF      Addresses','eth1        <span class="ok">up</span>      default  <span class="ip">10.0.0.1/30</span>','<span class="pr">R1# </span>'];
+const R2OUT=['<span class="pr">R2(config-if)# </span>ip address <span class="ip">10.0.0.2/30</span>','<span class="pr">R2(config-if)# </span>end','<span class="pr">R2# </span>ping 10.0.0.1','PING <span class="ip">10.0.0.1</span> 56 data bytes','64 bytes from <span class="ip">10.0.0.1</span>: seq=0 ttl=64 time=0.41 ms','64 bytes from <span class="ip">10.0.0.1</span>: seq=1 ttl=64 time=0.38 ms','64 bytes from <span class="ip">10.0.0.1</span>: seq=2 ttl=64 time=0.36 ms','--- 10.0.0.1 ping statistics ---','<span class="ok">3 packets transmitted, 3 received, 0% packet loss</span>','<span class="pr">R2# </span>'];
+function nodeMenu(n){return `<div class="h">${n} · FRRouting · Run</div><div class="it" id="m-cons">▸ Console: vtysh</div><div class="it">Boot log</div><div class="it">Web UI (HTTPS)</div><div class="it">Web UI (HTTP)</div><div class="it" id="m-login">Default login…</div><div class="it">Files…</div><div class="it">Start</div><div class="it">Stop</div><div class="it">Restart</div><hr><div class="h">Edit</div><div class="it">Rename…</div><div class="it" id="m-props">Properties…</div><div class="it" id="m-start">Startup config…</div><div class="it">Lock position</div><div class="it" id="m-inet">Turn internet access on</div><hr><div class="it red">Wipe…</div><div class="it red">Delete node</div>`}
+async function nodeRight(n,id){await to(nodes[n].querySelector('.nbox'),id);await click(id);const p=pos(nodes[n].querySelector('.nbox'));menu(p.x+14,96,nodeMenu(n));await sleep(450,id)}
+function linkMenu(sus){return `<div class="h">R1 eth1 ↔ R2 eth1</div><div class="it" id="k-cap">Capture…</div><div class="it" id="k-sus">${sus?'Resume link':'Suspend link'}</div><div class="it" id="k-imp">Impairment…</div><div class="it">Style and label…</div><hr><div class="it red">Delete link</div>`}
+async function linkRight(id,sus=false){await move(LM.x-3,LM.y-2,id);await click(id);menu(LM.x+8,LM.y+8,linkMenu(sus));await sleep(450,id)}
+function moreMenu(){return `<div class="h">Run</div><div class="it">Restart all nodes</div><div class="it" id="m-timer">Lab timer…</div><div class="it">Capacity…</div><div class="it">Captures…</div><div class="it">Delete running instance…</div><hr><div class="h">Save and export</div><div class="it" id="m-cfg">Config sets…</div><div class="it" id="m-snap">Snapshots…</div><div class="it">Console recordings…</div><div class="it" id="m-png">Export diagram as PNG</div><div class="it" id="m-clab">Export as containerlab (zip)</div><div class="it" id="m-c9s">Export as c9s YAML</div><div class="it" id="m-inv">Ansible, Nornir, gNMIc inventory</div><div class="it" id="m-git">Git sync…</div><hr><div class="h">Manage</div><div class="it" id="m-lock">Lock lab…</div><div class="it" id="m-class">Launch class…</div>`}
+async function more(item,id){await tap('#more',id);const p=pos('#more');menu(p.x-200,84,moreMenu());await sleep(450,id);if(item){await hover(item,id);await click(id);unmenu();await sleep(250,id)}}
+function timerShow(v){$('timer').hidden=!v;$('timerv').textContent=v||''}
+
+/* classes, admin data */
+const STUD=['Ali','Bea','Cy','Dana','Eli','Fay','Gus','Hana','Ivo','Jo','Kai','Lu'];
+function seats(stage){$('seats').innerHTML=STUD.map((n,i)=>{const s=stage>i?'Running':stage+4>i?'Booting':'Queued';const d=stage>=12?[3,2,3,1,2,3,2,0,3,1,2,3][i]:0;return `<div class="card seat" id="seat${i}"><b>Seat ${i+1}<i class="dot ${s==='Running'?'ok':s==='Booting'?'boot':'q'}"></i></b><small>${n} · ${s}</small><div class="pbar"><i style="width:${d/3*100}%"></i></div></div>`}).join('');const r=Math.min(12,stage);$('clsum').textContent=`${r} of 12 running`;$('cltasks').textContent=stage>=12?'25 of 36':'0'}
+const USERS=[['Ana','Local','Platform admin · Training: Owner','<span class="tg ok">On</span>'],['Ben','Single sign-on','Training: Editor','<span class="tg">IdP</span>'],['Chen','LDAP / AD','Training: Operator','<span class="tg">Off</span>'],['Dana','Local','Training: Student','<span class="tg warn">2FA required</span>'],['Eli','Local','SD-WAN team: Viewer','<span class="tg">Off</span>']];
+function users(){$('urows').innerHTML=USERS.map((u,i)=>`<div class="tr" id="ur${i}" style="grid-template-columns:var(--uc)"><b>${u[0]}</b><span class="mu">${u[1]}</span><span>${u[2]}</span><span>${u[3]}</span><span><i class="dot ok"></i> active</span><span class="rowacts"><span class="b" id="ue${i}">Edit</span></span></div>`).join('')}
+const TPL=[['rtr','FRRouting','Linux router · frr'],['rtr','Cisco 8000v','VM · c8000v'],['rtr','Cisco XRd','Container · xrd'],['swi','Arista cEOS','Container · ceos'],['swi','Nexus 9000v','VM · n9kv'],['rtr','Juniper cJunosEvolved','Container · cjunos'],['rtr','MikroTik CHR','VM · chr'],['swi','SONiC','Linux switch · sonic'],['fw','Palo Alto VM','VM · panos'],['host','Linux host','Container · alpine'],['wan','NAT cloud','Network · nat'],['swi','LAN segment','Network · bridge']];
+function tgrid(){$('tgrid').innerHTML=TPL.map((t,i)=>`<div class="card tcard" id="tp${i}"><svg width="34" height="34" viewBox="0 0 48 48"><use href="#${t[0]}"/></svg><div><b>${t[1]}</b><small>${t[2]}</small></div></div>`).join('')}
+const WK=[['worker-1','Labs',62,58,14],['worker-2','Labs',48,51,11],['worker-3','Labs',71,66,17],['worker-4','Labs',35,40,8],['worker-5','App only',22,31,0]];
+function kube(f){if(!$('krows').children.length)$('krows').innerHTML=WK.map(w=>`<div class="tr" style="grid-template-columns:var(--kc)"><b class="mono">${w[0]}</b><span class="tg ${w[1]==='Labs'?'':'ac'}">${w[1]}</span><span><div class="pbar ac" style="margin:0 20px 0 0"><i data-w="${w[2]}"></i></div></span><span><div class="pbar" style="margin:0 20px 0 0"><i data-w="${w[3]}"></i></div></span><span class="mono kn" data-w="${w[4]}">0</span></div>`).join('');
+ $('krows').querySelectorAll('.pbar i').forEach(i=>i.style.width=(f?i.dataset.w:0)+'%');$('krows').querySelectorAll('.kn').forEach(s=>s.textContent=f?s.dataset.w:0);$('kn').textContent=f?50:0;$('kc').textContent=f?'52%':'0%';$('km').textContent=f?'53%':'0%'}
+const MT=[['Your network','0','blocked'],['Other labs','0','blocked'],['Kubernetes API','0','blocked'],['Cluster nodes','0','blocked'],['Internet','2','R1 only']];
+const MR=[['11:42:08','My first lab · R1','203.0.113.10:443','Internet','<span class="tg ok">allowed</span>'],['11:41:55','My first lab · R2','192.168.1.20:22','Your network','<span class="tg warn">blocked</span>'],['11:41:30','BGP route reflectors · RR1','10.96.0.1:443','Kubernetes API','<span class="tg warn">blocked</span>'],['11:40:12','My first lab · R1','198.51.100.7:53','Internet','<span class="tg ok">allowed</span>']];
+function monitor(n){$('mtiles').innerHTML=MT.map(m=>`<div class="card tile"><small>${m[0]}</small><b>${m[1]}</b><small>${m[2]}</small></div>`).join('');$('mrows').innerHTML=MR.slice(0,n).map(r=>`<div class="tr new" style="grid-template-columns:var(--mc)"><span class="mono mu">${r[0]}</span><span>${r[1]}</span><span class="mono">${r[2]}</span><span>${r[3]}</span><span>${r[4]}</span></div>`).join('')}
+const TASKS=[['1. Give R1 eth1 the address 10.0.0.1/30','auto'],['2. Ping R1 from R2','auto'],['3. Write down which interface faces R2','self']];
+function tasks(res){$('tasks').innerHTML=TASKS.map((t,i)=>`<div class="card" style="display:flex;align-items:center;gap:10px"><span style="flex:1">${t[0]}</span>${res[i]==='ok'?'<span class="tg ok">✓ Passed</span>':res[i]==='run'?'<span class="tg warn">Checking…</span>':res[i]==='done'?'<span class="tg ok">✓ Done</span>':''}<span class="b" id="tk${i}">${t[1]==='auto'?'Check':'Mark done'}</span></div>`).join('');const n=res.filter(r=>r==='ok'||r==='done').length;$('tscore').textContent=`${n} of 3 done`}
+
+/* ---------- the tour: chapters of steps. end() = the step's final state, go(id) = its animation ---------- */
+const IMPOUT=['<span class="pr">R2# </span>ping 10.0.0.1','PING <span class="ip">10.0.0.1</span> 56 data bytes','64 bytes from <span class="ip">10.0.0.1</span>: seq=0 ttl=64 time=58.7 ms','64 bytes from <span class="ip">10.0.0.1</span>: seq=1 ttl=64 time=63.1 ms','64 bytes from <span class="ip">10.0.0.1</span>: seq=2 ttl=64 time=61.4 ms','--- 10.0.0.1 ping statistics ---','<span class="ok">3 packets transmitted, 3 received, 0% packet loss</span>','<span class="pr">R2# </span>'];
+const SUSOUT=['<span class="pr">R2# </span>ping 10.0.0.1','PING <span class="ip">10.0.0.1</span> 56 data bytes','--- 10.0.0.1 ping statistics ---','<span class="er">3 packets transmitted, 0 received, 100% packet loss</span>','<span class="pr">R2# </span>'];
+function caprows(n){const r=[];for(let i=0;i<n;i++){const s=i>>1,req=!(i&1);r.push(`<div class="prow ${req?'rq':'rp'}"><span>${i+1}</span><span>${(s+(req?0:.0004)).toFixed(4)}</span><span>${req?'10.0.0.2':'10.0.0.1'}</span><span>${req?'10.0.0.1':'10.0.0.2'}</span><span>ICMP</span><span>Echo (ping) ${req?'request':'reply'}  seq=${s}</span></div>`)}$('prows').innerHTML=r.join('');$('capt').textContent='0:0'+Math.min(9,n)}
+const NEWLAB=()=>{LF='All labs';LQ='';EXTRA=[['Campus core','Sandbox','Not deployed',6,'Ana','just now']];labs()};
+const C=[
+{t:'Sign in',who:'Everyone',steps:[
+ {t:'Sign in',cap:'<b>Sign in.</b> Open the Labernetes address your admin gave you, type your user name and password and click <b>Sign in</b>. If your organisation uses single sign-on, or a directory such as LDAP or Active Directory, click <b>Sign in with single sign-on</b> instead.',
+  end(){scene('login');setT('#fu','ana');setT('#fp','••••••••••••');$('lpw').hidden=true;$('l2fa').hidden=false},
+  async go(id){scene('login');await move(480,250,id,300);await tap('#fu',id);await typeF('#fu','ana',id,120);await tap('#fp',id,400);await typeF('#fp','••••••••••••',id,45);await tap('#lsign',id);await sleep(300,id);$('lpw').hidden=true;$('l2fa').hidden=false;await sleep(900,id)}},
+ {t:'Two-factor code',cap:'<b>Two-factor code.</b> If two-factor sign-in is on, type the 6-digit code from your authenticator app (Google Authenticator, Microsoft Authenticator, 1Password, Authy and others). Each code works once, and a recovery code works if you lose your phone. Then the <b>Labs</b> page opens.',
+  end(){scene('labs');nav('Labs',false);ws('Personal');LW='Personal';LF='All labs';LQ='';labs()},
+  async go(id){const b=st.querySelectorAll('#otp i');await to('#otp',id);await click(id);for(let i=0;i<6;i++){b.forEach(x=>x.classList.remove('f'));b[i].classList.add('f');await sleep(140,id);b[i].textContent='482913'[i];await sleep(120,id)}b[5].classList.remove('f');await tap('#lver',id);await sleep(250,id);this.end();await sleep(1300,id)}},
+ {t:'Your account',cap:'<b>Your account.</b> The round button with your initial opens <b>Your account</b>. Turn on two-factor sign-in there: scan the QR code, type a code and save the 10 recovery codes. It also lists every place you are signed in, and <b>End</b> signs that browser out.',
+  end(){},
+  async go(id){await tap('#av',id);dlg(D('Your account',`<div class="frow"><span>Two-factor sign-in</span><span class="tg ok">On</span><span class="b" style="margin-left:auto">New recovery codes</span></div><div class="hint">Where you are signed in</div><div class="list"><div>Chrome on macOS <span class="tg ac">this browser</span><span class="sp mu">now</span></div><div id="sess2">Firefox on Windows<span class="sp mu">2 days ago</span><span class="b" id="sessEnd">End</span></div></div>`,'<span class="b" id="accx">Close</span>'),440);await sleep(900,id);await tap('#sessEnd',id);$('sess2').style.opacity=0;await sleep(900,id);await tap('#accx',id);undlg();await sleep(400,id)}},
+]},
+{t:'Workspaces and labs',who:'Everyone',steps:[
+ {t:'Pick a workspace',cap:'<b>Pick a workspace.</b> Every lab lives in a workspace, a shared area for a team or a course. Pick one in the <b>Workspace</b> box at the top right; new labs go into it. Your role there (Viewer, Operator, Editor, Owner or Student) decides which buttons you see.',
+  end(){ws('Training');LW='Training';LF='All labs';LQ='';labs()},
+  async go(id){await tap('#ws',id);const p=pos('#ws');pop(p.x-90,p.y+16,['Personal','Training','SD-WAN team'].map(w=>`<div class="it" id="w-${w.replace(/\W/g,'')}">${w}${w==='Personal'?'<span>✓</span>':''}</div>`).join(''),190);await sleep(500,id);await hover('#w-Training',id);await click(id);unpop();this.end();await sleep(1400,id)}},
+ {t:'Find a lab',cap:'<b>Find a lab.</b> Folders are on the left and <b>Filter labs…</b> finds a lab by name. Click a lab to open it. Move the mouse over a row for <b>Share</b> and <b>Delete</b>. A lock icon means the lab is read-only.',
+  end(){LF='CCNP';LQ='bgp';labs()},
+  async go(id){await tap('#f-CCNP',id);LF='CCNP';labs();await sleep(700,id);await tap('#lf',id);q('#lf').classList.add('f');await typeIn(v=>{LQ=v;labs()},'bgp',id,160);q('#lf').classList.remove('f');await sleep(400,id);await to('#lr0',id);q('#lr0').classList.add('hv');await sleep(300,id);await to('#lrs0',id,400);await sleep(1100,id)}},
+ {t:'Import labs',cap:'<b>Import labs.</b> <b>Import…</b> brings in labs from EVE-NG (<span class="mono">.unl</span>) and containerlab (<span class="mono">.clab.yml</span>), also as a zip. It shows a dry run first, so you see what will change before anything is saved.',
+  end:NEWLAB,
+  async go(id){await tap('#f-Alllabs',id);LF='All labs';LQ='';labs();await sleep(400,id);await tap('#bImport',id);
+   dlg(D('Import labs <small>.unl · .clab.yml · zip</small>',`<div id="drop" style="border:1.5px dashed var(--line2);border-radius:10px;height:64px;display:grid;place-items:center;color:var(--mu);font-size:12px">Drop files here or click to choose</div><div id="dry" style="opacity:0;transition:.3s;display:grid;gap:6px"><div class="hint">Dry run: nothing is saved yet</div><div class="list"><div><b>+ Campus core</b><span class="sp mu">6 nodes · 7 links · 1 LAN segment</span></div><div>Folder<span class="sp">Sandbox</span></div></div></div>`,'<span class="b">Cancel</span><span class="b p" id="impgo">Import</span>'),440);
+   await sleep(600,id);await tap('#drop',id);$('drop').innerHTML='<span class="tg ac">campus-core.unl</span>';await sleep(500,id);$('dry').style.opacity=1;await sleep(1500,id);await tap('#impgo',id);undlg();EXTRA=[['Campus core','Sandbox','Not deployed',6,'Ana','just now']];labs('Campus core');toast('Imported "Campus core"');await sleep(1500,id)}},
+ {t:'Create a lab',cap:'<b>Create a lab.</b> Click <b>New lab</b>, type a name such as <i>My first lab</i> and click <b>Create</b>. The lab opens on its <b>Diagram</b>, and it saves by itself as you draw.',
+  end(){scene('lab')},
+  async go(id){await tap('#bNew',id);dlg(D('New lab',F('Name','','nlname')+F('Folder','Sandbox ▾'),'<span class="b">Cancel</span><span class="b p" id="nlgo">Create</span>'),380);await sleep(500,id);await tap('#nlname',id);await typeF('#nlname','My first lab',id,70);await tap('#nlgo',id);undlg();await sleep(250,id);scene('lab');await sleep(1000,id)}},
+]},
+{t:'Draw the lab',who:'Editor',steps:[
+ {t:'Add two routers',cap:'<b>Add two routers.</b> In the left panel click <b>Add node</b>, type part of the name (<span class="mono">frr</span>) and click <b>FRRouting</b> once for R1 and again for R2. Drag a template onto the canvas to drop it at a chosen spot, and drag a node to move it.',
+  end(){tab('nodes');query('frr');place('R1',P.R1);show('R1');place('R2',P.R2);show('R2');nodeList([['R1','Not deployed'],['R2','Not deployed']]);$('frr').classList.remove('hi')},
+  async go(id){await tap('#tAdd',id);tab('add');await sleep(250,id);await tap('#qbox',id,450);await typeIn(query,'frr',id,140);await to('#frr',id,500);$('frr').classList.add('hi');await click(id);place('R1',P.R1);await sleep(30,id);show('R1');await sleep(500,id);await click(id);place('R2',P.R2drop);await sleep(30,id);show('R2');await sleep(500,id);$('frr').classList.remove('hi');
+   await move(P.R2drop.x+6,P.R2drop.y-6,id);nodes.R2.classList.add('sel');await sleep(200,id);curEl.style.transitionDuration=(RM?0:700/speed)+'ms';place('R2',P.R2);curEl.style.left=P.R2.x+6+'px';curEl.style.top=P.R2.y-6+'px';await sleep(800,id);nodes.R2.classList.remove('sel');tab('nodes');nodeList([['R1','Not deployed'],['R2','Not deployed']]);await sleep(700,id)}},
+ {t:'Connect them',cap:'<b>Connect them.</b> Move the mouse over <b>R1</b> until four small dots show, then drag from a dot to <b>R2</b> (or to a network). In <b>New link</b> the first free interface is already picked; click <b>Add link</b>.',
+  end(){link(true);ifl(true);$('conn').textContent=1;$('dlg').classList.remove('on');nodes.R1.classList.remove('hv')},
+  async go(id){await move(P.R1.x+4,P.R1.y+4,id);nodes.R1.classList.add('hv');await sleep(500,id);await move(P.R1.x+30,P.R1.y,id,350);await click(id);
+   const t0=performance.now(),dur=900/speed;await new Promise((res,rej)=>{const f=()=>{if(id!==run)return rej(STOP);const k=Math.min(1,(performance.now()-t0)/(RM?1:dur)),e=k<.5?2*k*k:1-(-2*k+2)**2/2,x=P.R1.x+30+(P.R2.x-28-(P.R1.x+30))*e;curEl.style.transitionDuration='0ms';curEl.style.left=x+'px';curEl.style.top=P.R1.y+'px';link(true,x,P.R1.y);k<1?requestAnimationFrame(f):res()};f()});
+   nodes.R1.classList.remove('hv');await sleep(200,id);$('dlg').classList.add('on');await sleep(700,id);await tap('#addlink',id);$('dlg').classList.remove('on');ifl(true);$('conn').textContent=1;$('saved').textContent='saving…';await sleep(600,id);$('saved').textContent='saved';await sleep(800,id)}},
+ {t:'Shapes and text',cap:'<b>Shapes and text.</b> The tools at the top right of the canvas add text, a rectangle, an ellipse, a line, a hotspot and a picture, with <b>Undo</b> and <b>Redo</b>. Here a rectangle marks area 0. A <b>LAN segment</b> from Add node joins more than two nodes, like a switch.',
+  end(){ann(true,'Area 0')},
+  async go(id){await tap('#t-rect',id);$('t-rect').classList.add('on');await move(P.R1.x-80,P.R1.y-66,id);await click(id);const a=$('ann');a.style.left=(P.R1.x-200-80)+'px';a.style.top=(P.R1.y-92-66)+'px';a.style.opacity=1;await sleep(30,id);a.style.width=(P.R2.x-P.R1.x+160)+'px';a.style.height='150px';await move(P.R2.x+80,P.R1.y+84,id,800);$('t-rect').classList.remove('on');
+   await tap('#t-text',id);$('t-text').classList.add('on');await move(P.R1.x-62,P.R1.y-52,id);await click(id);await typeIn(v=>$('annt').textContent=v,'Area 0',id,110);$('t-text').classList.remove('on');await sleep(1000,id)}},
+]},
+{t:'Run it',who:'Editor',steps:[
+ {t:'Deploy',cap:'<b>Deploy.</b> Click <b>Deploy</b>. Each node shows <b>Booting</b> (yellow), then <b>Running</b> (green), and the chip next to the lab name counts how many are up. Big labs start a few nodes at a time (<b>Queued</b>), and <b>Boot log</b> in a node\'s menu shows how far it got.',
+  end(){setActs('run');chip('ok','Running <span class="mono">2/2 up</span>');nstate('R1','ok');nstate('R2','ok');nodeList([['R1','Running'],['R2','Running']])},
+  async go(id){await tap('#deploy',id);setActs('run');chip('boot','Booting <span class="mono">0/2 up</span>');nstate('R1','boot');nstate('R2','boot');nodeList([['R1','Booting'],['R2','Booting']]);await move(600,170,id,600);await sleep(1600,id);
+   nstate('R1','ok');nodeList([['R1','Running'],['R2','Booting']]);chip('boot','Booting <span class="mono">1/2 up</span>');await sleep(1000,id);this.end();await sleep(1300,id)}},
+ {t:'Lab timer',cap:'<b>Lab timer.</b> <b>More ▾ → Lab timer…</b> acts on the lab after a number of minutes: only warn, stop the lab, or delete the running instance. The server does it even when nobody has the lab open, everyone sees the countdown, and Operators can extend it.',
+  end(){timerShow('1:59:55')},
+  async go(id){await more('#m-timer',id);dlg(D('Lab timer',F('After','120 minutes')+`<div class="frow"><span>Then</span><div class="pills"><span class="pill">only warn</span><span class="pill" id="tp-stop">stop the lab</span><span class="pill">delete the running instance</span></div></div>`+T('Also use this for the next deploys of this lab',false,'tnext')+'<div class="hint">Everyone with the lab open sees a warning 10 minutes before.</div>','<span class="b">Cancel</span><span class="b p" id="tsave">Save</span>'),440);
+   await sleep(600,id);await tap('#tp-stop',id);$('tp-stop').classList.add('on');await tap('#tnext i',id);q('#tnext i').classList.add('on');await tap('#tsave',id);undlg();timerShow('2:00:00');for(let s=59;s>=55;s--){await sleep(800,id);timerShow('1:59:'+s)}await sleep(400,id)}},
+]},
+{t:'Consoles',who:'Operator',steps:[
+ {t:'Console on R1',cap:'<b>Console on R1.</b> Right-click <b>R1</b> and choose <b>Console: vtysh</b>. The console opens in the dock at the bottom, one tab per console. Give <span class="mono">eth1</span> the address <span class="mono">10.0.0.1/30</span>. <b>Consoles</b> in the lab bar opens them all.',
+  end(){dock(['R1'],'R1');term(R1OUT)},
+  async go(id){await nodeRight('R1',id);await hover('#m-cons',id);await click(id);unmenu();dock(['R1'],'R1');lines=['',' Hello, this is FRRouting (version 10.1).',''];render();await sleep(600,id);
+   await typeTerm('R1# ','configure terminal',id);await typeTerm('R1(config)# ','interface eth1',id);await typeTerm('R1(config-if)# ','ip address 10.0.0.1/30',id);lines[lines.length-1]='<span class="pr">R1(config-if)# </span>ip address <span class="ip">10.0.0.1/30</span>';await typeTerm('R1(config-if)# ','end',id);await typeTerm('R1# ','show interface brief',id);say('Interface   Status  VRF      Addresses','eth1        <span class="ok">up</span>      default  <span class="ip">10.0.0.1/30</span>','<span class="pr">R1# </span>');await sleep(1400,id)}},
+ {t:'Configure R2 and ping',cap:'<b>Configure R2 and ping.</b> Click <b>R2</b> once: the inspector on the right shows its state and ports. Click <b>Console</b>, give it <span class="mono">10.0.0.2/30</span> and <span class="mono">ping 10.0.0.1</span>. Replies mean the link works.',
+  end(){$('insp').classList.add('on');nodes.R2.classList.add('sel');dock(['R1','R2'],'R2');term(R2OUT)},
+  async go(id){await move(P.R2.x+4,P.R2.y-4,id);await click(id);nodes.R2.classList.add('sel');$('insp').classList.add('on');await sleep(600,id);await tap('#icons',id);dock(['R1','R2'],'R2');lines=['',' Hello, this is FRRouting (version 10.1).',''];render();await sleep(500,id);
+   await typeTerm('R2# ','configure terminal',id);await typeTerm('R2(config)# ','interface eth1',id);await typeTerm('R2(config-if)# ','ip address 10.0.0.2/30',id);lines[lines.length-1]='<span class="pr">R2(config-if)# </span>ip address <span class="ip">10.0.0.2/30</span>';await typeTerm('R2(config-if)# ','end',id);await typeTerm('R2# ','ping 10.0.0.1',id);say('PING <span class="ip">10.0.0.1</span> 56 data bytes');
+   for(let s=0;s<3;s++){await packet(id);say(`64 bytes from <span class="ip">10.0.0.1</span>: seq=${s} ttl=64 time=0.${41-s*2} ms`)}say('--- 10.0.0.1 ping statistics ---','<span class="ok">3 packets transmitted, 3 received, 0% packet loss</span>','<span class="pr">R2# </span>');await sleep(1800,id)}},
+ {t:'All consoles and split',cap:'<b>All consoles and split view.</b> Tabs keep a fixed width and scroll, however many nodes you have, and <b>All consoles</b> finds any console by name. <b>Split</b> puts two consoles side by side and the grid button tiles them all. If someone already has a console open, you join the same session.',
+  end(){$('insp').classList.remove('on');nodes.R2.classList.remove('sel');$('dock').classList.add('split');$('term2').innerHTML='<div>'+R1OUT.join('\n')+'</div>';$('dSplit').classList.add('on')},
+  async go(id){$('insp').classList.remove('on');nodes.R2.classList.remove('sel');await tap('#dAll',id);const p=pos('#dAll');pop(p.x-170,250,`<div class="inp" id="cq" style="margin:0 0 4px"><span class="t"></span><span class="ph mu">Search consoles…</span></div><div class="it" id="cR1">R1 · vtysh<span class="mu">running</span></div><div class="it" id="cR2">R2 · vtysh<span class="mu">running</span></div>`,240);await sleep(400,id);await tap('#cq',id,400);q('#cq').classList.add('f');await typeIn(v=>setT('#cq',v),'r1',id,160);q('#cq').classList.remove('f');$('cR2').style.opacity=.35;hi('#cR1');await sleep(800,id);unpop();
+   await tap('#dSplit',id);this.end();await sleep(1800,id)}},
+ {t:'Text settings',cap:'<b>Text settings.</b> <b>Aa</b> changes the console font, size, line height and weight. Ligatures stay off, so <span class="mono">!=</span> and <span class="mono">-&gt;</span> look exactly as typed. Output is coloured: prompts, addresses, up and down.',
+  end(){['term','term2'].forEach(t=>$(t).style.fontSize='14px')},
+  async go(id){await tap('#dAa',id);const p=pos('#dAa');const R=(l,v)=>`<div class="frow" style="padding:5px 8px"><span>${l}</span>${v}</div>`;pop(p.x-230,165,R('Font','<div class="sel">JetBrains Mono ▾</div>')+R('Size','<span class="b">−</span><span class="mono" id="aasz" style="width:40px;text-align:center">12.5</span><span class="b" id="aaplus">+</span>')+R('Line height','<div class="sel">1.5 ▾</div>')+R('Weight','<div class="sel">Regular ▾</div>')+R('Ligatures','<div class="sel">Off ▾</div>'),270);await sleep(500,id);
+   for(const s of ['13.5','14']){await tap('#aaplus',id,400);$('aasz').textContent=s;['term','term2'].forEach(t=>$(t).style.fontSize=s+'px');await sleep(350,id)}await sleep(700,id);unpop();await sleep(1000,id)}},
+]},
+{t:'Node tools',who:'Operator · Editor',steps:[
+ {t:'The node menu',cap:'<b>The node menu.</b> Right-click a node for everything you can do with it. <b>Run:</b> consoles, <b>Boot log</b>, the device\'s own web page (<b>Web UI</b>, no route to the lab needed), <b>Default login…</b>, <b>Files…</b>, start, stop and restart. <b>Edit:</b> rename, properties, startup config, lock position and internet access. <b>Wipe…</b> restarts it from its startup config.',
+  end(){},
+  async go(id){await nodeRight('R1',id);for(const s of ['#m-cons','#m-props','#m-inet','#m-login']){await hover(s,id,380);await sleep(250,id)}await click(id);unmenu();
+   dlg(D('Default login · R1 <small>from the template</small>',`<div class="frow"><span>User name</span><div class="sel mono">••••••</div><span class="b">Copy</span></div><div class="frow"><span>Password</span><div class="sel mono">••••••••••</div><span class="b" id="dlcopy">Copy</span></div><div class="hint">Shown when the template has a default login. Paste it straight into the console.</div>`,'<span class="b" id="dlclose">Close</span>'),420);await sleep(800,id);await tap('#dlcopy',id);toast('Password copied');await sleep(900,id);await tap('#dlclose',id);undlg();await sleep(400,id)}},
+ {t:'Properties',cap:'<b>Properties.</b> Set the name, CPU, memory, boot delay, boot order (lower boots first), a caption under the icon, a role colour and fixed MAC addresses. Empty fields use the template\'s values. While the lab runs, they apply when the node is next deployed.',
+  end(){ncap('R1','ABR')},
+  async go(id){await nodeRight('R1',id);await hover('#m-props',id);await click(id);unmenu();
+   dlg(D('Properties · R1',F('Name','R1')+F('CPU','template default','pcpu',true)+F('Memory (MB)','template default','pmem',true)+F('Boot order','template default','pbo',true)+F('Caption','','pcap')+'<div class="hint">Empty fields use the template\'s values. While the lab runs, changes apply at the next deploy.</div>','<span class="b">Cancel</span><span class="b p" id="psave">Save</span>'),420);await sleep(500,id);
+   await tap('#pcpu',id);await typeF('#pcpu','2',id);await tap('#pmem',id,400);await typeF('#pmem','2048',id);await tap('#pcap',id,400);await typeF('#pcap','ABR',id,100);await tap('#psave',id);undlg();ncap('R1','ABR');toast('Saved. Applies at the next deploy');await sleep(1300,id)}},
+ {t:'Startup config',cap:'<b>Startup config.</b> The configuration a node boots with. Leave it empty for the image\'s default. For whole exercises, <b>Config sets</b> (chapter 8) keep several sets of startup configs for one lab.',
+  end(){},
+  async go(id){await nodeRight('R2',id);await hover('#m-start',id);await click(id);unmenu();dlg(D('Startup config · R2',`<div class="ta" id="sc"></div><div class="hint">Leave it empty for the image's default. Used when the lab is deployed.</div>`,'<span class="b">Cancel</span><span class="b p" id="scsave">Save</span>'),440);await sleep(400,id);
+   await typeIn(v=>$('sc').textContent=v,'hostname R2\n!\ninterface eth1\n ip address 10.0.0.2/30\n!\nip route 0.0.0.0/0 10.0.0.1\n',id,26);await tap('#scsave',id);undlg();toast('Startup config saved');await sleep(1100,id)}},
+ {t:'Internet access',cap:'<b>Internet access.</b> Lab nodes have no internet by default. <b>Turn internet access on</b> gives one node a way out, if the workspace allows it. The globe shows which nodes have it, and every change is logged.',
+  end(){inet('R1',true)},
+  async go(id){await nodeRight('R1',id);await hover('#m-inet',id);await click(id);unmenu();inet('R1',true);toast('Internet access on for R1. The change is logged');await sleep(1800,id)}},
+]},
+{t:'Links and packets',who:'Operator',steps:[
+ {t:'Connections view',cap:'<b>Connections.</b> The <b>Connections</b> view lists every link in a table, with both ends, their interfaces, the link state, any impairment and running captures. Handy for checking the cabling of a big lab.',
+  end(){view('D')},
+  async go(id){await tap('#vC',id);view('C');await sleep(600,id);await to('#crow',id);q('#crow').classList.add('hv');await sleep(1700,id);q('#crow').classList.remove('hv');await tap('#vD',id);view('D');await sleep(500,id)}},
+ {t:'Packet capture',cap:'<b>Packet capture.</b> Right-click a link and choose <b>Capture…</b>. Pick up to 8 links, add a capture filter if you like (<span class="mono">icmp</span>, <span class="mono">tcp port 179</span>) and click <b>Start capture</b>. Packets show live in the browser; <b>Download pcap</b> saves the file for Wireshark.',
+  end(){dock(['R1','R2','⏺ R1–R2'],'⏺ R1–R2');caprows(6)},
+  async go(id){await linkRight(id);await hover('#k-cap',id);await click(id);unmenu();
+   dlg(D('Capture traffic',`<div class="list"><div><i class="cb" style="background:var(--ac);border-color:var(--ac)"></i>R1 eth1 ↔ R2 eth1<span class="sp mu">up to 8 links</span></div></div>`+F('Capture filter','pcap syntax','cfilt',true)+T('Keep the capture',false,'ckeep')+'<div class="hint">Stops by itself after 10 minutes or 100000 packets, or when the lab stops.</div>','<span class="b">Cancel</span><span class="b p" id="cgo">Start capture</span>'),430);await sleep(500,id);
+   await tap('#cfilt',id);await typeF('#cfilt','icmp',id,110);await tap('#ckeep i',id,400);q('#ckeep i').classList.add('on');await tap('#cgo',id);undlg();dock(['R1','R2','⏺ R1–R2'],'⏺ R1–R2');caprows(0);await sleep(500,id);
+   for(let s=0;s<3;s++){caprows(2*s+1);await packet(id,550);caprows(2*s+2);await sleep(200,id)}await to('#dlpcap',id);await sleep(1300,id)}},
+ {t:'Impairment',cap:'<b>Impairment.</b> Right-click a link and choose <b>Impairment…</b> to make it behave like a real WAN: delay, jitter, loss, a rate limit and corruption. The buttons at the top fill in typical values. While the lab runs, <b>Save</b> applies it at once: the ping now takes about 60 ms.',
+  end(){lnStyle('imp','4G mobile');dock(['R1','R2','⏺ R1–R2'],'R2');term(IMPOUT)},
+  async go(id){await tap('#dt-R2',id);dock(['R1','R2','⏺ R1–R2'],'R2');await linkRight(id);await hover('#k-imp',id);await click(id);unmenu();
+   dlg(D('Impairment · R1 eth1 ↔ R2 eth1',`<div class="pills">${['Satellite (GEO)','3G mobile','4G mobile','Lossy WAN','Long-haul fibre','None'].map(p=>`<span class="pill" id="ip-${p.replace(/\W/g,'')}">${p}</span>`).join('')}</div>`+F('Delay','','idl')+F('Jitter','','ijt')+F('Packet loss %','','ils')+F('Rate (kbit/s)','','irt')+T('Same in both directions',true)+'<div class="hint">While the lab runs, Save applies it at once, with no restart.</div>','<span class="b">Cancel</span><span class="b p" id="isave">Save</span>'),450);await sleep(500,id);
+   await tap('#ip-4Gmobile',id);$('ip-4Gmobile').classList.add('on');for(const [f,v] of [['#idl','30ms'],['#ijt','10ms'],['#ils','0.1'],['#irt','20000']]){setT(f,v);await sleep(140,id)}await sleep(500,id);await tap('#isave',id);undlg();lnStyle('imp','4G mobile');await sleep(500,id);
+   lines=[...R2OUT];await typeTerm('R2# ','ping 10.0.0.1',id);say('PING <span class="ip">10.0.0.1</span> 56 data bytes');for(const [s,t] of [[0,'58.7'],[1,'63.1'],[2,'61.4']]){await packet(id,1100);say(`64 bytes from <span class="ip">10.0.0.1</span>: seq=${s} ttl=64 time=${t} ms`)}say('--- 10.0.0.1 ping statistics ---','<span class="ok">3 packets transmitted, 3 received, 0% packet loss</span>','<span class="pr">R2# </span>');await sleep(1300,id)}},
+ {t:'Suspend a link',cap:'<b>Suspend a link.</b> <b>Suspend link</b> takes it down without deleting it, as if you pulled the cable, and the ping fails. <b>Resume link</b> brings it back.',
+  end(){lnStyle('imp','4G mobile');term([...IMPOUT,...SUSOUT])},
+  async go(id){await linkRight(id);await hover('#k-sus',id);await click(id);unmenu();lnStyle('sus','suspended');await sleep(500,id);lines=[...IMPOUT];await typeTerm('R2# ','ping 10.0.0.1',id);say('PING <span class="ip">10.0.0.1</span> 56 data bytes');await sleep(2600,id);say('--- 10.0.0.1 ping statistics ---','<span class="er">3 packets transmitted, 0 received, 100% packet loss</span>','<span class="pr">R2# </span>');await sleep(1000,id);
+   await linkRight(id,true);await hover('#k-sus',id);await click(id);unmenu();lnStyle('imp','4G mobile');toast('Link resumed');await sleep(1200,id)}},
+]},
+{t:'Save, snapshot, export',who:'Editor',steps:[
+ {t:'Config sets',cap:'<b>Config sets.</b> <b>More ▾ → Config sets…</b> keeps named sets of startup configs, so one lab can boot as different exercises. It can also save the running configs of every node into a new set.',
+  end(){},
+  async go(id){await more('#m-cfg',id);dlg(D('Config sets',`<div class="list" id="cfl"><div><b>Exercise 1 · start</b><span class="sp mu">2 nodes</span><span class="b">Use</span></div><div><b>Exercise 1 · solution</b><span class="sp mu">2 nodes</span><span class="b">Use</span></div></div>`+F('New set','name','cfn',true)+'<div class="hint">Save the running config of every node as a new set.</div>','<span class="b" id="cfx">Close</span><span class="b p" id="cfsave">Save running configs</span>'),460);await sleep(600,id);
+   await tap('#cfn',id);await typeF('#cfn','After ping test',id,60);await tap('#cfsave',id);$('cfl').insertAdjacentHTML('beforeend','<div class="new"><b>After ping test</b><span class="sp mu">2 nodes · just now</span><span class="b">Use</span></div>');await sleep(1500,id);await tap('#cfx',id);undlg();await sleep(300,id)}},
+ {t:'Snapshots',cap:'<b>Snapshots.</b> <b>More ▾ → Snapshots…</b> saves the configs and a disk copy of every node. Tick <b>Node disks</b> first; it takes effect at the next deploy. To go back, delete the running instance and restore: the lab deploys from the snapshot.',
+  end(){},
+  async go(id){await more('#m-snap',id);dlg(D('Snapshots',T('Node disks (needed for snapshots; applies at the next deploy)',true)+F('Name','optional','snn',true)+'<div class="list" id="snl"><div class="mu">No snapshots yet</div></div>','<span class="b" id="snx">Close</span><span class="b p" id="sngo">Take snapshot</span>'),450);await sleep(600,id);
+   await tap('#snn',id);await typeF('#snn','baseline',id,90);await tap('#sngo',id);$('snl').innerHTML='<div class="new"><b>baseline</b><span class="sp mu">configs + 2 disks · just now</span><span class="b">Restore</span></div>';toast('Snapshot "baseline" taken');await sleep(1500,id);await tap('#snx',id);undlg();await sleep(300,id)}},
+ {t:'Export and Git',cap:'<b>Export and Git.</b> <b>More ▾</b> exports the diagram as PNG, the lab as containerlab (zip) or c9s YAML, and inventories for Ansible, Nornir and gNMIc. <b>Git sync…</b> pushes the lab to a Git repository and pulls changes back.',
+  end(){},
+  async go(id){await more(null,id);for(const s of ['#m-png','#m-clab','#m-c9s','#m-inv']){await hover(s,id,320);await sleep(220,id)}await hover('#m-git',id);await click(id);unmenu();
+   dlg(D('Git sync',F('Repository','git.example.com/netlabs/first-lab')+F('Branch','main')+'<div class="list" id="gitl"><div class="mu">Not synced yet</div></div>','<span class="b">Pull</span><span class="b p" id="gpush">Push</span>'),460);await sleep(700,id);await tap('#gpush',id);$('gitl').innerHTML='<div class="new">Pushed to <span class="mono">main</span><span class="sp mu">just now</span></div>';await sleep(1500,id);undlg();await sleep(300,id)}},
+]},
+{t:'Work together',who:'Owner',steps:[
+ {t:'Share',cap:'<b>Share.</b> <b>Share</b> gives a person or a group a role on this lab: <b>Viewer</b> watches, <b>Operator</b> runs it and opens consoles, <b>Editor</b> changes the design, <b>Owner</b> also shares and locks. Folders and workspaces share the same way, and a role there covers everything inside.',
+  end(){},
+  async go(id){await tap('#bShare',id);dlg(D('Share "My first lab"',`<div class="frow"><span>Person or group</span><div class="sel" id="shq"><span class="t"></span><span class="ph">name or group</span></div><div class="sel" style="flex:none;width:96px" id="shr"><span class="t">Viewer</span>▾</div></div><div class="list" id="shl"><div><b>Ana</b><span class="sp mu">Owner</span></div></div>`,'<span class="b" id="shx">Close</span><span class="b p" id="shadd">Add</span>'),470);await sleep(500,id);
+   await tap('#shq',id);await typeF('#shq','netops',id,100);await tap('#shr',id);setT('#shr','Operator');await sleep(400,id);await tap('#shadd',id);$('shl').insertAdjacentHTML('beforeend','<div class="new"><b>netops</b><span class="tg">group</span><span class="sp mu">Operator</span></div>');await sleep(1400,id);await tap('#shx',id);undlg();await sleep(300,id)}},
+ {t:'Chat',cap:'<b>Chat.</b> <b>Chat</b> in the lab bar lets everyone on the lab talk. A new message while the chat is closed pops up at the bottom right, and the chat icon in the top bar counts unread messages from any page.',
+  end(){$('belln').hidden=false},
+  async go(id){await tap('#bChat',id);$('chatp').classList.add('on');$('msgs').innerHTML='';await sleep(400,id);const add=(w,t,me)=>$('msgs').insertAdjacentHTML('beforeend',`<div class="msg ${me?'me':''}"><small>${w}</small>${t}</div>`);
+   add('Ben','R2 can\'t reach R1. Can you look?');await sleep(900,id);await tap('#chin',id);q('#chin').classList.add('f');await typeIn(v=>setT('#chin',v),'The link was suspended. Try again now',id,40);q('#chin').classList.remove('f');add('Ana','The link was suspended. Try again now',1);setT('#chin','');await sleep(700,id);
+   $('chatp').classList.remove('on');await sleep(700,id);$('belln').hidden=false;toast('Ben: Works now, thanks!');await sleep(1600,id)}},
+ {t:'Lock',cap:'<b>Lock.</b> <b>More ▾ → Lock lab…</b> makes the lab read-only, with an optional password that you type twice. A lock icon shows next to its name, here and in the labs list.',
+  end(){$('lock').hidden=false},
+  async go(id){await more('#m-lock',id);dlg(D('Lock lab',T('Use a password',true)+F('Password','','lkp')+F('Repeat','','lkr')+'<div class="hint">A locked lab is read-only.</div>','<span class="b">Cancel</span><span class="b p" id="lkgo">Lock</span>'),400);await sleep(500,id);
+   await tap('#lkp',id);await typeF('#lkp','••••••••',id,45);await tap('#lkr',id,400);await typeF('#lkr','••••••••',id,45);await tap('#lkgo',id);undlg();$('lock').hidden=false;toast('Lab locked');await sleep(1300,id)}},
+]},
+{t:'Classes',who:'Instructor',steps:[
+ {t:'Launch a class',cap:'<b>Launch a class.</b> <b>More ▾ → Launch class…</b> gives each student their own running copy of the lab, with its <b>Tasks</b> workbook. Pick the students, the number of seats and a timer.',
+  end(){scene('classes');nav('Classes');seats(0)},
+  async go(id){await more('#m-class',id);dlg(D('Launch class',F('Class name','','clname')+F('Students','group: ccna-students ▾')+F('Seats','12')+F('Timer','2 hours ▾')+'<div class="hint">Each student gets their own running copy of this lab.</div>','<span class="b">Cancel</span><span class="b p" id="clgo">Launch</span>'),420);await sleep(500,id);
+   await tap('#clname',id);await typeF('#clname','CCNA week 3',id,70);await tap('#clgo',id);undlg();await sleep(300,id);this.end();await sleep(900,id)}},
+ {t:'Watch the seats',cap:'<b>Watch the seats.</b> The <b>Classes</b> page shows every seat as it boots, who sits there and how far they are in the workbook. Open a seat to follow it, open its consoles to help, and start or stop all seats at once.',
+  end(){seats(12)},
+  async go(id){for(let s=1;s<=12;s++){seats(s);await sleep(330,id)}await sleep(500,id);await hover('#seat3',id);await click(id);const p=pos('#seat3');pop(p.x-60,p.y+42,'<div class="it hi">Open seat</div><div class="it">Open its consoles</div><div class="it">Stop seat</div>',170);await sleep(1700,id);unpop();await sleep(300,id)}},
+ {t:'Tasks and checks',cap:'<b>Tasks and checks.</b> The <b>Tasks</b> view is the workbook. Students mark tasks done, and some tasks check the lab by themselves: <b>Check</b> looks at the running devices and says whether the task passed.',
+  end(){scene('lab');nav('Labs');view('T');tasks(['ok','ok','done'])},
+  async go(id){scene('lab');nav('Labs');tasks(['','','']);await tap('#vT',id);view('T');await sleep(500,id);
+   await tap('#tk0',id);tasks(['run','','']);await sleep(1000,id);tasks(['ok','','']);await sleep(300,id);await tap('#tk1',id);tasks(['ok','run','']);await sleep(1000,id);tasks(['ok','ok','']);await sleep(300,id);await tap('#tk2',id);tasks(['ok','ok','done']);await sleep(1400,id)}},
+]},
+{t:'Platform admin',who:'Platform admin',steps:[
+ {t:'Users and two-factor',cap:'<b>Users.</b> Platform admins also get <b>Templates</b>, <b>Cluster</b>, <b>Users</b>, <b>System</b> and <b>Monitoring</b>. <b>Users</b> sets each person\'s platform role, workspace roles, a valid-until date and <b>Require two-factor</b>, plus groups, workspace quotas, the sign-in policy, LDAP or AD and <b>Allowed networks</b>.',
+  end(){scene('users');nav('Users',true);users()},
+  async go(id){nav('Labs',true);await sleep(500,id);await tap('#n-Users',id);this.end();await sleep(600,id);await to('#ur3',id);q('#ur3').classList.add('hv');await tap('#ue3',id,400);
+   dlg(D('Edit user · Dana',F('Platform role','User ▾')+`<div class="hint">Workspace roles</div><div class="list"><div>Training<span class="sp tg">Student ▾</span></div><div>SD-WAN team<span class="sp tg">No access ▾</span></div></div>`+F('Valid until','2027-01-31')+T('Require two-factor',true)+'<span class="b" style="justify-self:start">Reset two-factor</span>','<span class="b">Cancel</span><span class="b p" id="usave">Save</span>'),450);await sleep(2200,id);await tap('#usave',id);undlg();await sleep(700,id)}},
+ {t:'Templates',cap:'<b>Templates.</b> The device catalogue. Each template sets the image, the default CPU and memory, interface names and the default login people see in the node menu. Add a template or edit one here.',
+  end(){scene('templates');nav('Templates',true);tgrid()},
+  async go(id){await tap('#n-Templates',id);this.end();await sleep(600,id);await hover('#tp1',id);await click(id);
+   dlg(D('Template · Cisco 8000v',F('Kind','VM')+F('Image','c8000v:17.15')+F('CPU','2')+F('Memory (MB)','4096')+`<div class="frow"><span>Default login</span><div class="sel mono">stored · ••••••••</div><span class="b">Edit…</span></div>`,'<span class="b">Close</span><span class="b p">Save</span>'),440);await sleep(2400,id);undlg();await sleep(400,id)}},
+ {t:'Cluster',cap:'<b>Cluster.</b> The Kubernetes workers and what runs on them: CPU and memory requested and lab nodes per worker. Check here for room before a big lab or a class.',
+  end(){scene('cluster');nav('Cluster',true);kube(true)},
+  async go(id){await tap('#n-Cluster',id);scene('cluster');nav('Cluster',true);kube(false);await sleep(120,id);kube(true);await sleep(2600,id)}},
+ {t:'Monitoring',cap:'<b>Monitoring.</b> Every MCP request (who, which token, from where, the exact command), every connection lab nodes open outside their lab sorted by destination, the nodes that reach the internet, and every browser and token session. <b>System</b> has service health, backups, webhooks and branding.',
+  end(){scene('monitor');nav('Monitoring',true);monitor(4)},
+  async go(id){await tap('#n-Monitoring',id);scene('monitor');nav('Monitoring',true);monitor(0);await sleep(500,id);for(let n=1;n<=4;n++){monitor(n);await sleep(450,id)}await to('#mrows',id);await sleep(1700,id)}},
+]},
+{t:'Help and sign out',who:'Everyone',steps:[
+ {t:'Guides and this tour',cap:'<b>Guides and this tour.</b> <b>Guides</b> in the top bar has the user guide and the API guide for everyone, and the system guide for platform admins. <b>Getting started</b> plays this tour again whenever you like.',
+  end(){scene('guides');nav('Guides',true)},
+  async go(id){await tap('#n-Guides',id);this.end();await sleep(800,id);await hover('#g-tour',id);await click(id);
+   dlg(D('Welcome to Labernetes',`<div style="display:flex;gap:12px;align-items:center"><svg width="44" height="44" viewBox="0 0 48 48" style="flex:none"><use href="#rtr"/></svg><div>12 short chapters, about 6 minutes. Skip any time and come back from <b>Guides ▸ Getting started</b>.</div></div>`+T("Don't show this again",false),'<span class="b">Skip tour</span><span class="b p" id="wstart">Start</span>'),430);await sleep(900,id);await to('#wstart',id);await sleep(1600,id);undlg();await sleep(300,id)}},
+ {t:'Sign out',cap:'<b>Sign out.</b> <b>Sign out</b> is at the top right. An admin can give an account a time window: outside it you cannot sign in, and open sessions and consoles stop. That is the whole app; the tour starts again from the top.',
+  end(){scene('login');$('l2fa').hidden=true;$('lpw').hidden=false;setT('#fu','');setT('#fp','')},
+  async go(id){await tap('#so',id);await sleep(200,id);this.end();await sleep(1800,id)}},
+]},
+];
+
+/* ---------- player ---------- */
+const FL=[];C.forEach((c,ci)=>c.steps.forEach((s,si)=>FL.push(Object.assign(s,{ci,si}))));
+const first=ci=>FL.findIndex(s=>s.ci===ci);
+function reset(){
+ clean();scene('login');$('lpw').hidden=false;$('l2fa').hidden=true;setT('#fu','');setT('#fp','');st.querySelectorAll('#otp i').forEach(i=>{i.textContent='';i.classList.remove('f')});
+ nav('Labs',false);ws('Personal');LW='Personal';LF='All labs';LQ='';EXTRA=[];labs();$('belln').hidden=true;
+ Object.values(nodes).forEach(n=>n.remove());for(const k in nodes)delete nodes[k];
+ setActs('design');chip('','Not deployed');timerShow('');$('lock').hidden=true;tab('nodes');query('');nodeList([]);link(false);ifl(false);lnStyle('none');ann(false);$('t-rect').classList.remove('on');$('t-text').classList.remove('on');
+ $('conn').textContent=0;view('D');$('insp').classList.remove('on');$('chatp').classList.remove('on');$('saved').textContent='saved';
+ dock([]);$('dock').classList.remove('split');$('dSplit').classList.remove('on');['term','term2'].forEach(t=>{$(t).style.fontSize='';$(t).innerHTML=''});lines=[];$('prows').innerHTML='';
+ $('pkt').style.opacity=0;$('krows').innerHTML='';seats(0);tasks(['','','']);
+ curEl.style.transitionDuration='0ms';curEl.style.left='560px';curEl.style.top='330px'}
+const railEl=$('rail');
+function drawRail(){railEl.innerHTML=C.map((c,ci)=>{const on=FL[cur].ci===ci,done=FL[cur].ci>ci;
+ return `<li><button class="ch ${done?'done':''}" type="button" data-c="${ci}" aria-current="${on}"><span class="no">${done?'✓':ci+1}</span><b>${c.t}</b><small>${c.who} · ${c.steps.length} steps</small></button>${on?`<ol class="sts">${c.steps.map((s,si)=>{const k=first(ci)+si;return `<li><button class="st" type="button" data-i="${k}" ${k===cur?'aria-current="step"':''}>${s.t}<span class="bar"><i style="width:${k<cur?100:0}%"></i></span></button></li>`}).join('')}</ol>`:''}</li>`}).join('');
+ const el=railEl.querySelector('.ch[aria-current=true]');if(el&&railEl.scrollHeight>railEl.clientHeight){const t=el.parentElement.offsetTop;if(t<railEl.scrollTop||t+180>railEl.scrollTop+railEl.clientHeight)railEl.scrollTo({top:Math.max(0,t-60),behavior:RM?'auto':'smooth'})}}
+function bar(k,w){const b=railEl.querySelector(`.st[data-i="${k}"] .bar i`);if(b)b.style.width=w}
+function mark(i){cur=i;const s=FL[i],c=C[s.ci];drawRail();$('where').innerHTML=`<span>Chapter ${s.ci+1} of ${C.length} · <b style="color:var(--fg)">${c.t}</b> · step ${s.si+1} of ${c.steps.length}</span><span class="who">${c.who}</span>`;$('cap').innerHTML=s.cap}
+function prep(i){reset();for(let k=0;k<i;k++)FL[k].end();clean()}
+async function start(i,loop=true){const id=++run;prep(i);mark(i);if(!playing){FL[i].end();bar(i,'100%');return}
+ try{for(let k=i;k<FL.length;k++){mark(k);clean();await FL[k].go(id);FL[k].end();bar(k,'100%');await sleep(600,id)}
+  if(loop){await sleep(1500,id);start(0)}}catch(e){if(e!==STOP)throw e}}
+railEl.addEventListener('click',e=>{const s=e.target.closest('.st'),c=e.target.closest('.ch');if(s)start(+s.dataset.i);else if(c)start(first(+c.dataset.c))});
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';start(cur)});
+$('prev').addEventListener('click',()=>{playing=false;$('play').textContent='Play';start(Math.max(0,cur-1))});
+$('next').addEventListener('click',()=>{playing=false;$('play').textContent='Play';start(Math.min(FL.length-1,cur+1))});
+$('again').addEventListener('click',()=>{playing=true;$('play').textContent='Pause';start(0)});
+document.querySelectorAll('.speed .btn').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.s;document.querySelectorAll('.speed .btn').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+const h=location.hash.match(/^#(step|end)-(\d+)$/);if(h&&h[1]==='end'){playing=false;$('play').textContent='Play'}start(h?Math.min(FL.length-1,+h[2]):0);
+window.__tour={start,FL,get cur(){return cur},set playing(v){playing=v}};
+}
+</script>
+<script>(function(){var r=document.documentElement;function sync(){var t='dark';try{t=localStorage.getItem('natlab-theme')||'dark'}catch(e){}r.setAttribute('data-theme',t)}sync();addEventListener('storage',sync);addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.theme)r.setAttribute('data-theme',e.data.theme)});
+function h(){parent!==window&&parent.postMessage({lbnTourHeight:document.documentElement.scrollHeight},location.origin)}new ResizeObserver(h).observe(document.body);addEventListener('load',h)})();</script>
+</body>
+</html>

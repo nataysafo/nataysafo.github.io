@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labernetes (coming soon) · NatLabs</title>
+  <meta name="description" content="Labernetes, coming soon: draw a network lab in the browser and run it on Kubernetes. Watch the animated Getting started tour.">
+  <link rel="canonical" href="https://nataysafo.github.io/labernetes.html">
+  <link rel="alternate" type="application/rss+xml" title="NatLabs" href="https://nataysafo.github.io/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NatLabs">
+  <meta property="og:title" content="Labernetes (coming soon) · NatLabs">
+  <meta property="og:description" content="Labernetes, coming soon: draw a network lab in the browser and run it on Kubernetes. Watch the animated Getting started tour.">
+  <meta property="og:url" content="https://nataysafo.github.io/labernetes.html">
+  <meta property="og:image" content="https://nataysafo.github.io/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/natlabs.css">
+  <script src="assets/natlabs.js"></script>
+</head>
+<body>
+  <nav class="nl-nav"><div class="nl-wrap">
+    <a class="nl-brand" href="index.html"><img src="img/logo.svg" alt=""><span>Nat<b>Labs</b></span></a>
+    <div class="nl-links"><a class="keep" href="index.html#posts">Posts</a><a class="on" href="labernetes.html">Labernetes</a><a class="keep" href="about.html">About</a><button class="nl-tog" type="button">☾</button></div>
+  </div></nav>
+  <main class="nl-wrap">
+    <section class="lbn-hero">
+      <span class="nl-role">Coming soon</span>
+      <h1>Labernetes</h1>
+      <p class="nl-tagl">Network labs in your browser, running on Kubernetes.</p>
+      <p class="lbn-lede">Draw the topology in the browser and click Deploy: every router, switch and firewall runs as a container on a Kubernetes cluster. Open consoles, capture packets on any link, save and restore configs, and share the lab with your team or a whole class. Below is the app's own Getting started tour, twelve short chapters played by a cursor while you watch. Pick any chapter or step from the list.</p>
+    </section>
+    <iframe class="lbn-tour" id="lbn-tour" src="labernetes-tour.html" title="Labernetes Getting started tour (animated preview)" loading="lazy"></iframe>
+  </main>
+  <footer class="nl-foot"><div class="nl-wrap"><span>© 2026 NatLabs · Natay Safo</span><span class="nl-mono"><a href="index.html">Posts</a> · <a href="about.html">About</a> · <a href="https://www.linkedin.com/in/nataymenessa">LinkedIn</a> · <a href="mailto:nataymenessa@gmail.com">Email</a></span></div></footer>
+
+  <script>
+    (function(){var f=document.getElementById('lbn-tour');
+      addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.lbnTourHeight)f.style.height=e.data.lbnTourHeight+'px'});
+      new MutationObserver(function(){f.contentWindow&&f.contentWindow.postMessage({theme:document.documentElement.getAttribute('data-theme')},location.origin)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    })();
+  </script>
+</body>
+</html>
