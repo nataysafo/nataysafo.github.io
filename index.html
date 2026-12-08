@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NatLabs</title>
+  <meta name="description" content="Design it. Build it. Break it. Fix it. Lab-tested guides to data center, WAN and security networks. Natay Safo.">
+  <link rel="canonical" href="https://nataysafo.github.io/">
+  <link rel="alternate" type="application/rss+xml" title="NatLabs" href="https://nataysafo.github.io/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NatLabs">
+  <meta property="og:title" content="NatLabs — Design it. Build it. Break it. Fix it.">
+  <meta property="og:description" content="Design it. Build it. Break it. Fix it. Lab-tested guides to data center, WAN and security networks. Natay Safo.">
+  <meta property="og:url" content="https://nataysafo.github.io/">
+  <meta property="og:image" content="https://nataysafo.github.io/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/natlabs.css">
+  <script src="assets/natlabs.js"></script>
+</head>
+<body>
+  <!-- NatLabs home ("Midnight Fabric" template, 2026-12). Layout and style: Nat only, see AGENTS.md.
+       To add a post: add an entry at the top of POSTS in the script below. Everything on this page is computed from POSTS. -->
+  <nav class="nl-nav"><div class="nl-wrap">
+    <a class="nl-brand" href="index.html"><img src="img/logo.svg" alt=""><span>Nat<b>Labs</b></span></a>
+    <div class="nl-links"><a class="on keep" href="index.html#posts">Posts</a><a class="keep" href="about.html">About</a><button class="nl-tog" type="button">☾</button></div>
+  </div></nav>
+
+  <main class="nl-wrap">
+    <section class="nl-hero">
+      <div>
+        <span class="nl-eyebrow"><i></i><span id="nl-count">Lab-built design guides</span></span>
+        <h1><span class="nl-nw">Design it.</span> <span class="nl-nw">Build it.</span><br><span class="nl-grad"><span class="nl-nw">Break it.</span> <span class="nl-nw">Fix it.</span></span></h1>
+        <p class="nl-sub">Lab-tested guides to data center, WAN and security networks.</p>
+        <div class="nl-stats" id="nl-stats"></div>
+      </div>
+      <div class="nl-art" aria-hidden="true">
+        <svg viewBox="0 0 440 300" id="nl-hero-art"></svg>
+        <div class="nl-term"><span class="p">nat@lab:~$</span> show bgp l2vpn evpn summary<br><span class="ok">✓ 4/4 peers Established</span> · 0 drops · bfd up</div>
+      </div>
+    </section>
+
+    <section id="posts">
+      <div class="nl-sec-h">
+        <h2>Latest</h2>
+        <div class="nl-chips" id="nl-chips"></div>
+        <label class="nl-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--nl-mut)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="nl-q" type="search" placeholder="Search by protocol, RFC or platform" aria-label="Search posts"><kbd>/</kbd></label>
+      </div>
+      <div id="nl-feed"></div>
+    </section>
+  </main>
+
+  <footer class="nl-foot"><div class="nl-wrap"><span>© <span id="nl-year">2026</span> NatLabs · Natay Safo</span><span class="nl-mono"><a href="index.html">Posts</a> · <a href="about.html">About</a> · <a href="https://www.linkedin.com/in/nataymenessa">LinkedIn</a> · <a href="mailto:nataymenessa@gmail.com">Email</a></span></div></footer>
+
+  <script>
+  {
+/*__POSTS_START__*/
+    // ======================================================================
+    // 1. POSTS (newest first). Add a new post at the top.
+    // ======================================================================
+    const POSTS = [
+      {
+        id: 'NL-005',
+        slug: 'pa-nat',
+        url: 'posts/paloalto-nat-every-type.html',
+        title: 'Every NAT on a Palo Alto pair: virtual routers, two ISPs and failover, built and broken',
+        subtitle: 'One active/passive PA-VM pair, two ISPs and five virtual routers: DIPP per ISP, a routed pool, dynamic IP with fallback, bi-directional static NAT, destination NAT with DNS rewrite, port forwarding, a U-turn web farm, persistent DIPP, NPTv6 and NAT64, each built in the web GUI and the CLI with a check. Then ISP and firewall failures are made on purpose and timed, PBF symmetric return is tested, and four design mistakes are built, measured and fixed. PAN-OS 11.2 on PA-VM.',
+        domain: 'security',
+        topic: 'NAT',
+        rfc: 'RFC 6296',
+        rfcs: ['RFC 6296', 'RFC 6146', 'RFC 6147', 'RFC 2827', 'RFC 5737'],
+        vendors: ['PAN-OS', 'IOS XE'],
+        depth: 'Design Guide',
+        series: null,
+        seriesPart: null,
+        readTime: '150 min',
+        updated: '2026-12-07',
+        lab: true,
+        keywords: 'palo alto pan-os pa-vm nat source nat destination nat dipp dynamic ip and port dynamic ip fallback static nat bi-directional dns rewrite port forwarding port translation u-turn hairpin round robin persistent dipp stun nptv6 nat64 dns64 virtual router next-vr inter-vr routing tenants dual isp path monitoring policy based forwarding pbf symmetric return urpf bcp 38 high availability ha active passive preemption link monitoring failover',
+        sections: [
+          ['what', 'What you build'], ['design', 'Design decisions'], ['order', 'How NAT is evaluated'],
+          ['s1', 'Interfaces and zones'], ['s2', 'Virtual routers'], ['s3', 'Security policy'], ['nat', 'The NAT rules'],
+          ['s5', 'High availability'], ['isp', 'ISP failover'], ['ha', 'Firewall failover'], ['mistakes', 'Design mistakes'],
+          ['operate', 'Operate'], ['cli', 'Full CLI'], ['isp-side', 'ISP and host side'], ['sources', 'Sources']
+        ],
+        snippetTitle: 'PAN-OS // one PAT rule per ISP, symmetric return on ISP-B',
+        cliSnippet: `set rulebase nat rules pat-isp-a from [ corp dmz shared ] to untrust to-interface ethernet1/1 source any destination any service any source-translation dynamic-ip-and-port interface-address interface ethernet1/1
+set rulebase nat rules pat-isp-b from [ corp dmz shared ] to untrust to-interface ethernet1/2 source any destination any service any source-translation dynamic-ip-and-port interface-address interface ethernet1/2
+set rulebase pbf rules isp-b-inbound from interface ethernet1/2
+set rulebase pbf rules isp-b-inbound source any destination web1 service any application any
+set rulebase pbf rules isp-b-inbound action forward egress-interface ethernet1/4 nexthop ip-address 172.16.10.10
+set rulebase pbf rules isp-b-inbound enforce-symmetric-return enabled yes nexthop-address-list 198.51.100.1`
+      },
+      {
+        id: 'NL-004',
+        slug: 's2s-ipsec',
+        url: 'posts/paloalto-site-to-site-ipsec.html',
+        title: 'Site-to-site IPsec on PA-VM: two ISPs, a branch behind NAT, and what breaks',
+        subtitle: 'Route-based IPsec from two branch firewalls to an HA hub, every step in the web GUI and the CLI with a check: eBGP with BFD over two ISPs, OSPF from behind NAT, import filters and the branch-to-branch path. Then the outages, made on purpose and measured: ISP failures with and without BFD, an unpinned underlay, traffic leaking to the internet, six configuration mistakes, MTU and MSS, and hub failover, where one HA setting turned two minutes of loss into under a second and a frozen firewall caused a 31-minute replay outage. PAN-OS 11.2 on PA-VM.',
+        domain: 'security',
+        topic: 'Site-to-site VPN',
+        rfc: 'RFC 7296',
+        rfcs: ['RFC 7296', 'RFC 3948', 'RFC 5880', 'RFC 3623', 'RFC 2328'],
+        vendors: ['PAN-OS', 'IOS XE'],
+        depth: 'Design Guide',
+        series: null,
+        seriesPart: null,
+        readTime: '180 min',
+        updated: '2026-12-06',
+        lab: true,
+        keywords: 'palo alto pan-os pa-vm site-to-site ipsec ikev2 route-based tunnel interface ike gateway ipsec tunnel crypto profile dpd nat traversal nat-t udp 4500 proxy-id ebgp bfd ospf graceful restart grace lsa high availability ha active passive passive link state auto split brain anti-replay import filter local preference blackhole discard route mtu mss underlay pinning alerts',
+        sections: [
+          ['what', 'What you build'], ['design', 'Design decisions'], ['before', 'Before you start'],
+          ['br1', 'Branch 1: two ISPs, eBGP'], ['hq', 'Head office hub'], ['br2', 'Branch 2: behind NAT, OSPF'],
+          ['verify', 'Verify'], ['fail', 'ISP failures'], ['ha', 'Hub failover'], ['mistakes', 'Configuration mistakes'],
+          ['mtu', 'MTU and MSS'], ['operate', 'Operate'], ['cli', 'Whole configuration as CLI'], ['sources', 'Sources']
+        ],
+        snippetTitle: 'PAN-OS // BR1: IKEv2 gateway, tunnel, BGP with BFD',
+        cliSnippet: `set network ike gateway hq-a protocol version ikev2
+set network ike gateway hq-a protocol ikev2 ike-crypto-profile ike-lab
+set network ike gateway hq-a local-address interface ethernet1/1
+set network ike gateway hq-a peer-address ip 203.0.113.2
+set network tunnel ipsec hq-a tunnel-interface tunnel.11
+set network tunnel ipsec hq-a auto-key ike-gateway hq-a
+set network virtual-router default protocol bgp peer-group hq peer hq-a bfd profile bfd-vpn`
+      },
+      {
+        id: 'NL-003',
+        slug: 'globalprotect',
+        url: 'posts/paloalto-globalprotect-remote-access.html',
+        title: 'GlobalProtect Remote Access on a PA-VM, Built and Broken Step by Step',
+        subtitle: 'A complete GlobalProtect deployment on one Palo Alto firewall: certificates, user authentication, portal, gateway, split tunnelling, internal DNS and the security policy, each step in the web GUI and in the CLI with a check. Then six design mistakes built on purpose and measured: overlapping home ranges, a missing include route, a pool inside a LAN, full tunnel without rule and NAT, a certificate name mismatch and a bad password. PAN-OS 11.2 on PA-VM.',
+        domain: 'security',
+        topic: 'Remote access VPN',
+        rfc: 'RFC 3948',
+        rfcs: ['RFC 3948', 'RFC 5280'],
+        vendors: ['PAN-OS'],
+        depth: 'Design Guide',
+        series: null,
+        seriesPart: null,
+        readTime: '45 min',
+        updated: '2026-12-06',
+        lab: true,
+        keywords: 'palo alto pan-os pa-vm globalprotect gp portal gateway remote access vpn ssl ipsec esp udp 4501 split tunnel full tunnel access route ip pool tunnel interface gp-vpn zone user-id authentication profile local database lockout certificate root ca san openconnect protocol gp hip nat dipp troubleshooting',
+        sections: [
+          ['what', 'What you build'], ['design', 'Design decisions'], ['before', 'Before you start'],
+          ['s1', '1. Root CA and server certificate'], ['s2', '2. TLS profile, user, authentication'], ['s3', '3. Zone and tunnel interface'],
+          ['s4', '4. Portal'], ['s5', '5. Gateway'], ['s6', '6. Security policy'], ['s7', '7. Commit'], ['s8', '8. Export the CA, connect'],
+          ['verify', 'Verify'], ['how', 'How a connection works'], ['mistakes', 'Design mistakes'], ['operate', 'Operate'],
+          ['cli', 'Whole configuration as CLI'], ['sources', 'Sources']
+        ],
+        snippetTitle: 'PAN-OS // the gateway: tunnel object, pool, split tunnel, DNS',
+        cliSnippet: `set network tunnel global-protect-gateway HQ-GW-N tunnel-interface tunnel.50
+set network tunnel global-protect-gateway HQ-GW-N local-address interface ethernet1/2
+set network tunnel global-protect-gateway HQ-GW-N local-address ip ipv4 198.51.100.2/28
+set global-protect global-protect-gateway HQ-GW remote-user-tunnel-configs all-users ip-pool 10.1.250.0/24
+set global-protect global-protect-gateway HQ-GW remote-user-tunnel-configs all-users split-tunneling access-route [ 10.0.0.0/8 172.16.0.0/12 ]
+set global-protect global-protect-gateway HQ-GW remote-user-tunnel-configs all-users dns-server 10.2.130.10`
+      },
+      {
+        id: 'NL-002',
+        slug: 'sdwan',
+        url: 'posts/sdwan-design-and-deployment.html',
+        title: 'Designing and Deploying Cisco Catalyst SD-WAN, Step by Step',
+        subtitle: 'Moving a branch network from one MPLS provider to SD-WAN over MPLS, internet and LTE: design decisions, the build, config pushed from vManage, centralized policy and route leaking, DIA and QoS, measured failover tests, and OMP, TLOC, BFD and app-aware routing under the hood. Built on Catalyst 8000v 17.15 with controllers 20.15.',
+        domain: 'wan',
+        topic: 'SD-WAN',
+        rfc: 'RFC 5880',
+        rfcs: ['RFC 5880'],
+        vendors: ['IOS XE'],
+        depth: 'Design Guide',
+        series: null,
+        seriesPart: null,
+        readTime: '90 min',
+        updated: '2026-12-04',
+        lab: true,
+        keywords: 'sd-wan sdwan catalyst vmanage vsmart vbond omp tloc bfd app-aware routing aar centralized policy control policy data policy route leaking vpn dia nat qos vrrp ip sla preempt failover transport tloc extension lte mpls hub and spoke ccie enterprise infrastructure',
+        sections: [
+          ['usecase', '1. The use case'],
+          ['what', '2. How Catalyst SD-WAN works'],
+          ['design', '3. Design decisions'],
+          ['plan', '4. Address plan'],
+          ['build', '5. Setup, step by step'],
+          ['sites', '6. Configuration of each site'],
+          ['flow', '7. How traffic crosses the network'],
+          ['verify', '8. Verify the deployment'],
+          ['gui', '9. Configure the edges from vManage'],
+          ['policy', '10. Centralized policy'],
+          ['dia', '11. Direct internet access and QoS'],
+          ['failover', '12. Failover, measured'],
+          ['deep', '13. Under the hood'],
+          ['operate', '14. Operate and troubleshoot'],
+          ['sources', 'Sources']
+        ],
+        snippetTitle: 'IOS XE // Site 10 primary edge (E3): VRRP tracked by IP SLA, delayed preemption',
+        cliSnippet: `ip sla 10
+ icmp-echo 172.24.13.1 source-interface GigabitEthernet3
+  frequency 2
+  timeout 1000
+  threshold 1000
+ip sla schedule 10 life forever start-time now
+track 10 ip sla 10 reachability
+ delay down 2 up 10
+interface GigabitEthernet4
+ vrrp 10 address-family ipv4
+  address 172.30.10.1 primary
+  priority 110                ! E4 keeps the default 100
+  preempt delay minimum 90    ! take master back only after tunnels are up
+  track 10 decrement 20       ! probe fails: drop below E4`
+      },
+      {
+        id: 'NL-001',
+        slug: 'evpn-multisite',
+        url: 'posts/evpn-multisite-design-and-deployment.html',
+        title: 'Designing and Deploying VXLAN EVPN Multi-Site, Step by Step',
+        subtitle: 'Four data centers joined with Multi-Site border gateways: the use case, the design decisions, nine build steps, each site\'s configuration with detailed underlay and overlay diagrams, and how unicast and BUM traffic cross sites. Built on Nexus 9000v, NX-OS 10.5(2).',
+        domain: 'dc',
+        topic: 'VXLAN',
+        rfc: 'RFC 9014',
+        rfcs: ['RFC 9014', 'RFC 7432', 'RFC 8365'],
+        vendors: ['NX-OS'],
+        depth: 'Design Guide',
+        series: null,
+        seriesPart: null,
+        readTime: '40 min',
+        updated: '2026-12-03',
+        lab: true,
+        keywords: 'evpn multisite multi-site border gateway bgw anycast dci vni l3vni df election type-4 type-5 ingress replication nexus 9000v selective advertisement delay-restore',
+        sections: [
+          ['usecase', '1. The use case'],
+          ['what', '2. What Multi-Site is'],
+          ['design', '3. Design decisions'],
+          ['plan', '4. Address plan'],
+          ['build', '5. Build steps'],
+          ['sites', '6. Configuration of each site'],
+          ['flow', '7. How traffic crosses sites'],
+          ['verify', '8. Verify the deployment'],
+          ['operate', '9. Operate'],
+          ['sources', 'Sources']
+        ],
+        snippetTitle: 'NX-OS // Step 4: turn the spines into border gateways (S1-2)',
+        cliSnippet: `evpn multisite border-gateway 1      ! site-id, identical on all BGWs of the site
+  delay-restore time 30              ! wait before advertising the VIP after a reload or isolation
+
+vlan 101
+  vn-segment 10101                   ! only the segments to extend
+
+interface nve1
+  host-reachability protocol bgp
+  source-interface loopback1                       ! PIP
+  multisite border-gateway interface loopback100   ! VIP
+  member vni 10101
+    multisite ingress-replication                  ! BUM toward other sites
+    ingress-replication protocol bgp               ! BUM inside the site
+  member vni 50001 associate-vrf`
+      }
+    ];
+/*__POSTS_END__*/
+
+    const DOMAIN_NAMES = {
+      dc: 'Data center', wan: 'WAN', routing: 'Routing', multicast: 'Multicast',
+      transport: 'Transport', security: 'Security', optical: 'Optical'
+    };
+    const ICONS = {
+      security: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
+      wan: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+      dc: '<rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/>',
+      routing: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H14a4 4 0 010 8h-4a4 4 0 000 8"/>',
+      def: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 11l8-4M8 13l8 4"/>'
+    };
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const uniq = a => [...new Set(a)];
+    const fmtDate = d => { const t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+    const icon = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[d] || ICONS.def}</svg>`;
+
+    const ICO = {
+      sw: (x, y, s, c) => `<g transform="translate(${x - s / 2} ${y - s / 2})"><rect width="${s}" height="${s}" rx="${s * .22}" fill="${c}"/><g stroke="#fff" stroke-width="${s * .055}" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M${s * .22} ${s * .36}H${s * .74}M${s * .62} ${s * .25}L${s * .76} ${s * .36}L${s * .62} ${s * .47}"/><path d="M${s * .78} ${s * .64}H${s * .26}M${s * .38} ${s * .53}L${s * .24} ${s * .64}L${s * .38} ${s * .75}"/></g></g>`,
+      fw: (x, y, s, c) => `<g transform="translate(${x - s / 2} ${y - s / 2})"><rect width="${s}" height="${s}" rx="${s * .22}" fill="${c}"/><g stroke="#fff" stroke-width="${s * .05}" stroke-linecap="round" fill="none"><path d="M${s * .18} ${s * .38}H${s * .82}M${s * .18} ${s * .62}H${s * .82}M${s * .5} ${s * .18}V${s * .38}M${s * .32} ${s * .38}V${s * .62}M${s * .68} ${s * .38}V${s * .62}M${s * .5} ${s * .62}V${s * .82}"/><rect x="${s * .18}" y="${s * .18}" width="${s * .64}" height="${s * .64}" rx="${s * .06}"/></g></g>`,
+      lbl: (x, y, t, sz, c, w) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="JetBrains Mono" font-size="${sz}" font-weight="${w || 500}" fill="${c}" stroke="var(--nl-card-solid)" stroke-width="4" paint-order="stroke">${t}</text>`
+    };
+    const fabric = () => {
+      let s = '<defs><linearGradient id="nlg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".9"/><stop offset="1" stop-color="#818cf8" stop-opacity=".5"/></linearGradient><filter id="nlf"><feGaussianBlur stdDeviation="4"/></filter></defs><g stroke="url(#nlg)" stroke-width="1.6" opacity=".8">';
+      for (const a of [150, 290]) for (const b of [70, 170, 270, 370]) s += `<line x1="${a}" y1="80" x2="${b}" y2="200"/>`;
+      s += '</g>';
+      s += '<g><circle r="9" fill="#38bdf8" filter="url(#nlf)"/><circle r="4" fill="#e0f2fe"/><animateMotion dur="3.2s" repeatCount="indefinite" path="M150 80 L270 200"/></g>';
+      s += '<g><circle r="9" fill="#c084fc" filter="url(#nlf)"/><circle r="4" fill="#f5f3ff"/><animateMotion dur="4s" repeatCount="indefinite" path="M370 200 L290 80 L70 200"/></g>';
+      s += '<g><circle r="7" fill="#34d399" filter="url(#nlf)"/><circle r="3" fill="#ecfdf5"/><animateMotion dur="2.6s" repeatCount="indefinite" path="M70 200 L150 80"/></g>';
+      [150, 290].forEach((a, i) => s += ICO.sw(a, 80, 48, '#4f46e5') + ICO.lbl(a, 40, `SPINE ${i + 1}`, 11.5, 'var(--nl-ink)', 600));
+      [70, 170, 270, 370].forEach((b, i) => s += ICO.sw(b, 200, 40, '#0284c7') + ICO.lbl(b, 246, `LEAF ${i + 1}`, 11, 'var(--nl-ink2)'));
+      return s;
+    };
+    const tunnel = () => `<defs><filter id="nlt"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="nltg" x1="0" x2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient></defs>
+      <path d="M95 122 C 200 52, 240 52, 345 122" fill="none" stroke="url(#nltg)" stroke-width="10" opacity=".22"/><path id="nltp" d="M95 122 C 200 52, 240 52, 345 122" fill="none" stroke="url(#nltg)" stroke-width="2.5"/>
+      <path d="M95 226 C 200 272, 240 272, 345 226" fill="none" stroke="url(#nltg)" stroke-width="2.5" stroke-dasharray="6 6" opacity=".7"/>
+      <g><circle r="8" fill="#38bdf8" filter="url(#nlt)"/><circle r="3.5" fill="#fff"/><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#nltp"/></animateMotion></g>
+      ${ICO.fw(95, 150, 56, '#ea580c')}${ICO.lbl(95, 198, 'BRANCH', 12, 'var(--nl-ink)', 600)}${ICO.lbl(95, 214, 'firewall', 10.5, 'var(--nl-mut)')}
+      ${ICO.fw(321, 150, 42, '#ea580c')}${ICO.fw(369, 150, 42, '#ea580c')}${ICO.lbl(345, 198, 'HUB', 12, 'var(--nl-ink)', 600)}${ICO.lbl(345, 214, 'HA pair', 10.5, 'var(--nl-mut)')}
+      ${ICO.lbl(220, 42, 'primary · IKEv2 · BFD', 12, 'var(--nl-acc)')}${ICO.lbl(220, 292, 'backup path', 12, 'var(--nl-mut)')}`;
+    const ART = { security: tunnel, wan: tunnel };
+    const artFor = p => `<svg viewBox="0 0 440 300" style="width:100%;height:auto;display:block">${(ART[p.domain] || fabric)()}</svg>`;
+
+    // stats + hero
+    const mins = POSTS.reduce((n, p) => n + (parseInt(p.readTime) || 0), 0);
+    const plats = uniq(POSTS.flatMap(p => p.vendors || []));
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('nl-count').textContent = `${POSTS.length} lab-built design guide${POSTS.length === 1 ? '' : 's'}`;
+    document.getElementById('nl-stats').innerHTML = `<div>${pad(POSTS.length)}<span>Guides</span></div><div>${mins}<span>Minutes of reading</span></div><div>${pad(plats.length)}<span>Platforms</span></div>`;
+    document.getElementById('nl-hero-art').innerHTML = fabric();
+    document.getElementById('nl-year').textContent = new Date().getFullYear();
+
+    // filters
+    const state = { domain: 'all', q: '' };
+    const domains = uniq(POSTS.map(p => p.domain));
+    const chipsEl = document.getElementById('nl-chips');
+    const renderChips = () => {
+      chipsEl.innerHTML = [['all', 'All', POSTS.length], ...domains.map(d => [d, DOMAIN_NAMES[d] || d, POSTS.filter(p => p.domain === d).length])]
+        .map(([id, name, n]) => `<button class="nl-chip${state.domain === id ? ' on' : ''}" data-d="${esc(id)}">${esc(name)}<small>${n}</small></button>`).join('');
+    };
+    chipsEl.addEventListener('click', e => { const b = e.target.closest('.nl-chip'); if (!b) return; state.domain = b.dataset.d; renderChips(); render(); });
+    const q = document.getElementById('nl-q');
+    q.addEventListener('input', () => { state.q = q.value.trim().toLowerCase(); render(); });
+    addEventListener('keydown', e => { if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); } if (e.key === 'Escape') { q.value = ''; state.q = ''; render(); q.blur(); } });
+    const hay = p => [p.id, p.title, p.subtitle, p.topic, p.domain, p.keywords, p.rfc, ...(p.rfcs || []), ...(p.vendors || []), p.depth].join(' ').toLowerCase();
+
+    const tags = p => uniq([...(p.vendors || []), ...((p.rfcs || []).slice(0, 2))]).map(t => `<span class="nl-tag">${esc(t)}</span>`).join('');
+    const feat = p => `<a class="nl-feat" href="${esc(p.url)}"><div class="l"><div class="nl-kick"><span>${esc(p.id)}</span>·<span class="d">${esc(DOMAIN_NAMES[p.domain] || p.domain)} / ${esc(p.topic)}</span>·<span>${fmtDate(p.updated)}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.subtitle)}</p><div class="nl-tags">${tags(p)}</div><span class="nl-btn" style="margin-top:28px">Read the guide · ${esc(p.readTime)} →</span></div><div class="r">${artFor(p)}</div></a>`;
+    const card = p => `<a class="nl-card" href="${esc(p.url)}"><div class="ic">${icon(p.domain)}</div><div class="nl-kick"><span>${esc(p.id)}</span>·<span class="d">${esc(p.topic)}</span></div><h4>${esc(p.title)}</h4><p>${esc(p.subtitle)}</p><div class="nl-tags">${tags(p)}</div><div class="ft"><span>${fmtDate(p.updated)}</span><span>${esc(p.readTime)} read →</span></div></a>`;
+    const feed = document.getElementById('nl-feed');
+    function render() {
+      const list = POSTS.filter(p => (state.domain === 'all' || p.domain === state.domain) && (!state.q || state.q.split(/\s+/).every(w => hay(p).includes(w))));
+      if (!list.length) { feed.innerHTML = '<div class="nl-empty">No posts match that search yet.</div>'; return; }
+      const [first, ...rest] = list;
+      feed.innerHTML = feat(first) + (rest.length ? `<div class="nl-grid">${rest.map(card).join('')}</div>` : '');
+    }
+    renderChips(); render();
+  }
+  </script>
+</body>
+</html>

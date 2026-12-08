@@ -1,0 +1,792 @@
+/* ==========================================================================
+   NatLabs · "Midnight Fabric" theme (2026-12)
+   Shared by index.html, about.html and every post in posts/.
+   Style changes go through Nat only. See AGENTS.md.
+   ========================================================================== */
+
+/* ---------- 1. Tokens (dark is the default, light via data-theme) -------- */
+:root,[data-theme=dark]{
+  color-scheme:dark;
+  --nl-bg:#070b14;--nl-bg2:#0b1220;--nl-card:rgba(17,25,40,.72);--nl-card-solid:#0d1525;
+  --nl-line:rgba(148,163,184,.14);--nl-line2:rgba(148,163,184,.24);
+  --nl-ink:#f6f9fd;--nl-ink2:#d6deea;--nl-mut:#aab6c8;--nl-body:#eef3f9;
+  --nl-acc:#38bdf8;--nl-acc-ink:#a5e4fe;--nl-acc2:#818cf8;--nl-acc3:#c084fc;
+  --nl-acc-soft:rgba(56,189,248,.1);--nl-acc-line:rgba(56,189,248,.28);
+  --nl-glow:rgba(56,189,248,.35);--nl-ok:#34d399;--nl-warn:#fbbf24;--nl-bad:#fb7185;
+  --nl-code-bg:#03060c;--nl-code-ink:#e8eef6;
+  --nl-nav:rgba(7,11,20,.62);--nl-on-acc:#04121c;
+  --nl-dots:rgba(148,163,184,.12);--nl-glow-a:rgba(56,189,248,.16);--nl-glow-b:rgba(129,140,248,.14);
+  /* post template variables, mapped onto the theme */
+  --bg:var(--nl-bg);--surface:var(--nl-card-solid);--surface2:#131d31;--ink:var(--nl-ink);--ink2:var(--nl-ink2);
+  --mut:#b4c0d2;--line:var(--nl-line2);--pru:var(--nl-acc);--soft:var(--nl-acc-soft);--pane:var(--nl-card-solid);
+  --car:var(--nl-bad);--ok:var(--nl-ok);--amb:var(--nl-warn);
+  --pre-bg:var(--nl-code-bg);--pre-ink:var(--nl-code-ink);--pre-line:var(--nl-line2);
+}
+[data-theme=light]{
+  color-scheme:light;
+  --nl-bg:#f6f8fc;--nl-bg2:#eef2f8;--nl-card:rgba(255,255,255,.82);--nl-card-solid:#ffffff;
+  --nl-line:rgba(15,23,42,.09);--nl-line2:rgba(15,23,42,.14);
+  --nl-ink:#0b1324;--nl-ink2:#44516a;--nl-mut:#6b778c;--nl-body:#26324a;
+  --nl-acc:#0284c7;--nl-acc-ink:#0369a1;--nl-acc2:#6366f1;--nl-acc3:#a855f7;
+  --nl-acc-soft:rgba(2,132,199,.08);--nl-acc-line:rgba(2,132,199,.25);
+  --nl-glow:rgba(2,132,199,.22);--nl-ok:#059669;--nl-warn:#b45309;--nl-bad:#e11d48;
+  --nl-code-bg:#0b1220;--nl-code-ink:#dbe4f0;
+  --nl-nav:rgba(246,248,252,.75);--nl-on-acc:#ffffff;
+  --nl-dots:rgba(15,23,42,.07);--nl-glow-a:rgba(56,189,248,.18);--nl-glow-b:rgba(129,140,248,.14);
+  --surface2:#eef2f8;--mut:#64748b;
+}
+
+/* ---------- 2. Base ------------------------------------------------------- */
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--nl-bg);color:var(--nl-ink);font:16px/1.7 Inter,-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(900px 520px at 12% -8%,var(--nl-glow-a),transparent 60%),
+  radial-gradient(800px 520px at 96% 6%,var(--nl-glow-b),transparent 60%),
+  radial-gradient(var(--nl-dots) 1px,transparent 1px) 0 0/26px 26px}
+body>*{position:relative;z-index:1}
+::selection{background:var(--nl-acc);color:var(--nl-on-acc)}
+.nl-mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.nl-wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--nl-acc);outline-offset:3px;border-radius:6px}
+
+/* ---------- 3. Top bar (index/about use .nl-nav, posts use .nlbar) ------- */
+.nl-nav,.nlbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);background:var(--nl-nav);border-bottom:1px solid var(--nl-line)}
+.nl-nav .nl-wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.nl-brand,.nlbar>a:first-child{display:inline-flex;align-items:center;gap:11px;font:700 19px "JetBrains Mono",monospace;letter-spacing:-.02em;color:var(--nl-ink)!important;text-decoration:none}
+.nl-brand img,.nlbar>a:first-child img{width:32px!important;height:32px!important;margin:0!important;vertical-align:middle!important;filter:drop-shadow(0 0 12px var(--nl-glow))}
+.nl-brand b,.nlbar>a:first-child b{color:var(--nl-acc)!important;font-weight:700}
+.nl-links{display:flex;gap:4px;align-items:center}
+.nl-links a,.nlbar .r a{color:var(--nl-ink2)!important;text-decoration:none;font:500 14px Inter,sans-serif!important;padding:8px 14px!important;border-radius:999px!important;border:0!important;background:none!important}
+.nl-links a:hover,.nl-links a.on,.nlbar .r a:hover{color:var(--nl-ink)!important;background:rgba(148,163,184,.12)!important}
+.nl-tog,.nlbar .r button{width:38px;height:38px;padding:0!important;border-radius:999px!important;border:1px solid var(--nl-line2)!important;background:transparent!important;color:var(--nl-ink2)!important;display:inline-grid;place-items:center;cursor:pointer;font:15px Inter!important;margin-left:6px;overflow:hidden}
+.nl-tog:hover,.nlbar .r button:hover{color:var(--nl-ink)!important;border-color:var(--nl-acc)!important}
+.nlbar{display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 max(32px,calc((100vw - 1180px)/2 + 32px))!important}
+.nlbar .r{display:flex;gap:4px;align-items:center}
+
+/* ---------- 4. Shared pieces -------------------------------------------- */
+.nl-eyebrow{display:inline-flex;gap:10px;align-items:center;font:500 13px "JetBrains Mono",monospace;color:var(--nl-acc);padding:7px 14px;border:1px solid var(--nl-acc-line);border-radius:999px;background:var(--nl-acc-soft)}
+.nl-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--nl-ok);box-shadow:0 0 10px var(--nl-ok)}
+.nl-kick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:500 12.5px "JetBrains Mono",monospace;color:var(--nl-mut)}.nl-kick .d{color:var(--nl-acc)}
+.nl-tags{display:flex;gap:7px;flex-wrap:wrap}
+.nl-tag{font:500 12px "JetBrains Mono",monospace;padding:4px 10px;border-radius:7px;background:var(--nl-acc-soft);color:var(--nl-acc-ink);border:1px solid var(--nl-acc-line);text-decoration:none;white-space:nowrap}
+a.nl-tag:hover{border-color:var(--nl-acc)}
+.nl-btn{display:inline-flex;align-items:center;gap:8px;font:600 14.5px Inter,sans-serif;color:var(--nl-on-acc);background:linear-gradient(90deg,var(--nl-acc),var(--nl-acc2));padding:12px 20px;border-radius:12px;box-shadow:0 10px 30px -8px var(--nl-glow);text-decoration:none;transition:transform .15s}
+.nl-btn:hover{transform:translateY(-1px)}
+.nl-sec-h{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:24px 0 22px}
+.nl-sec-h h2{font:700 13px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--nl-mut);margin:0}
+.nl-grad{background:linear-gradient(92deg,var(--nl-acc),var(--nl-acc2) 55%,var(--nl-acc3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nl-foot{border-top:1px solid var(--nl-line);margin-top:96px;padding:34px 0 48px;color:var(--nl-mut);font-size:14px}
+.nl-foot .nl-wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.nl-foot a{color:var(--nl-ink2);text-decoration:none}.nl-foot a:hover{color:var(--nl-acc)}
+
+/* ---------- 5. Home ------------------------------------------------------ */
+.nl-hero{padding:92px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.nl-hero h1{font:800 clamp(42px,5.6vw,66px)/1.04 Inter,sans-serif;letter-spacing:-.045em;margin:26px 0 22px;text-wrap:balance}
+.nl-sub{font-size:19px;color:var(--nl-ink2);max-width:560px;margin:0 0 34px}
+.nl-stats{display:flex;gap:36px}.nl-stats div{font:700 30px "JetBrains Mono",monospace;letter-spacing:-.03em}
+.nl-stats span{display:block;font:500 12px Inter,sans-serif;color:var(--nl-mut);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.nl-art{position:relative;border-radius:28px;border:1px solid var(--nl-line);background:linear-gradient(160deg,var(--nl-card),transparent);box-shadow:0 40px 120px -40px var(--nl-glow),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;padding:18px}
+.nl-art svg{display:block;width:100%;height:auto}
+.nl-term{font:12.5px/1.7 "JetBrains Mono",monospace;color:#a9b6c8;background:rgba(3,6,12,.85);border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:12px 14px;margin-top:6px}
+.nl-term .p{color:#38bdf8}.nl-term .ok{color:#34d399}
+.nl-search{display:flex;align-items:center;gap:10px;background:var(--nl-card);border:1px solid var(--nl-line2);border-radius:999px;padding:8px 16px;min-width:280px;flex:0 1 380px}
+.nl-search:focus-within{border-color:var(--nl-acc);box-shadow:0 0 0 4px var(--nl-acc-soft)}
+.nl-search input{flex:1;border:0;background:none;outline:none;color:var(--nl-ink);font:14px Inter,sans-serif}
+.nl-search input::placeholder{color:var(--nl-mut)}
+.nl-chips{display:flex;gap:8px;flex-wrap:wrap}
+.nl-chip{font:500 13px Inter,sans-serif;color:var(--nl-ink2);padding:7px 14px;border-radius:999px;border:1px solid var(--nl-line2);background:var(--nl-card);cursor:pointer}
+.nl-chip:hover{border-color:var(--nl-acc);color:var(--nl-ink)}
+.nl-chip.on{color:var(--nl-on-acc);background:var(--nl-acc);border-color:var(--nl-acc);font-weight:600}
+.nl-chip small{opacity:.7;margin-left:4px;font-family:"JetBrains Mono",monospace}
+.nl-feat{position:relative;display:grid;grid-template-columns:1.1fr .9fr;border-radius:24px;padding:1px;background:linear-gradient(130deg,var(--nl-acc-line),rgba(129,140,248,.2) 45%,var(--nl-line));margin-bottom:22px;text-decoration:none;color:inherit}
+.nl-feat>div{background:var(--nl-card-solid)}
+.nl-feat .l{padding:40px 42px;border-radius:23px 0 0 23px}
+.nl-feat .r{border-radius:0 23px 23px 0;background:radial-gradient(400px 300px at 70% 40%,var(--nl-acc-soft),transparent),var(--nl-card-solid);display:flex;align-items:center;padding:20px}
+.nl-feat h3{font:750 clamp(26px,3vw,34px)/1.15 Inter,sans-serif;letter-spacing:-.03em;margin:16px 0 14px;color:var(--nl-ink)}
+.nl-feat p{color:var(--nl-ink2);margin:0 0 24px;font-size:16.5px}
+.nl-feat:hover h3{color:var(--nl-acc)}
+.nl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.nl-card{background:var(--nl-card);border:1px solid var(--nl-line);border-radius:20px;padding:26px;backdrop-filter:blur(8px);display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s;text-decoration:none;color:inherit}
+.nl-card:hover{border-color:var(--nl-acc-line);transform:translateY(-3px);box-shadow:0 24px 60px -30px var(--nl-glow)}
+.nl-card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--nl-acc-soft);border:1px solid var(--nl-acc-line);margin-bottom:18px;color:var(--nl-acc)}
+.nl-card h4{font:700 19.5px/1.3 Inter,sans-serif;letter-spacing:-.015em;margin:12px 0 10px;color:var(--nl-ink)}
+.nl-card p{color:var(--nl-ink2);font-size:14.5px;line-height:1.6;margin:0 0 20px;flex:1}
+.nl-card .ft{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--nl-line);padding-top:16px;margin-top:18px;font:500 12.5px "JetBrains Mono",monospace;color:var(--nl-mut)}
+.nl-empty{padding:60px;text-align:center;color:var(--nl-mut);border:1px dashed var(--nl-line2);border-radius:20px}
+
+/* ---------- 6. About ----------------------------------------------------- */
+.nl-ah{display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;padding:84px 0 56px}
+.nl-photo{width:190px;height:190px;border-radius:32px;padding:3px;background:linear-gradient(140deg,var(--nl-acc),var(--nl-acc2),var(--nl-acc3));box-shadow:0 30px 90px -30px var(--nl-glow)}
+.nl-photo img{width:100%;height:100%;object-fit:cover;border-radius:29px;display:block}
+.nl-ah h1{font:800 clamp(40px,5vw,56px)/1.05 Inter,sans-serif;letter-spacing:-.04em;margin:12px 0 10px}
+.nl-role{font:600 15px "JetBrains Mono",monospace;color:var(--nl-acc)}
+.nl-tagl{font-size:20px;color:var(--nl-ink2);max-width:640px;margin:14px 0 20px}
+.nl-ab{display:grid;grid-template-columns:1fr 1fr;gap:40px;font-size:17.5px;color:var(--nl-body);border-top:1px solid var(--nl-line);padding-top:40px;margin-bottom:56px}.nl-ab p{margin:0}
+.nl-areas{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.nl-area{background:var(--nl-card);border:1px solid var(--nl-line);border-radius:20px;padding:26px}
+.nl-area .num{font:600 13px "JetBrains Mono",monospace;color:var(--nl-acc)}
+.nl-area h3{font:700 19px Inter,sans-serif;margin:10px 0 8px}
+.nl-area p{color:var(--nl-ink2);font-size:14.5px;line-height:1.6;margin:0 0 18px}
+.nl-box{border:1px solid var(--nl-line);border-radius:20px;padding:24px;background:var(--nl-card);margin-top:20px}
+.nl-box .t{font:600 11.5px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--nl-mut);margin-bottom:14px}
+
+/* ---------- 7. Posts (restyles the existing post template) --------------- */
+.page{position:relative;z-index:1}
+.page>header.band{padding-top:64px!important}
+.page h1{font:800 clamp(34px,4.6vw,52px)/1.08 Inter,sans-serif!important;letter-spacing:-.04em!important;color:var(--nl-ink);margin:0 0 20px!important}
+.page .lede{font-size:20px!important;line-height:1.6;color:var(--nl-ink2)!important;max-width:68ch}
+.page main{font-size:17px;line-height:1.78;color:var(--nl-body)}
+.page main p,.page main li{color:var(--nl-body)}
+.page h2{font:750 clamp(24px,2.6vw,30px)/1.25 Inter,sans-serif!important;letter-spacing:-.025em!important;color:var(--nl-ink);margin:64px 0 16px!important;padding-top:28px;border-top:1px solid var(--nl-line)}
+.page main>.wrap>h2:first-child,.page main h2:first-of-type{border-top:0;padding-top:0}
+.page h3{font:700 20px/1.35 Inter,sans-serif!important;color:var(--nl-ink);margin:34px 0 10px!important}
+.page strong,.page b{color:var(--nl-ink)}
+.page a{color:var(--nl-acc);text-decoration-color:var(--nl-acc-line);text-underline-offset:3px}
+.page a:hover{text-decoration-color:var(--nl-acc)}
+.page code{font:500 .86em "JetBrains Mono",monospace;background:var(--nl-acc-soft);color:var(--nl-acc-ink);padding:1px 6px;border-radius:6px}
+.page pre code{background:none;color:inherit;padding:0}
+.page pre{background:var(--nl-code-bg)!important;color:var(--nl-code-ink)!important;border:1px solid var(--nl-line2)!important;border-radius:14px!important;padding:18px 20px!important;font:13.5px/1.7 "JetBrains Mono",monospace!important;box-shadow:0 24px 60px -36px rgba(0,0,0,.7)}
+.page table{border-collapse:separate!important;border-spacing:0;border:1px solid var(--nl-line2);border-radius:14px;overflow:hidden;background:var(--nl-card);font-size:15px}
+.page th{text-align:left;font:600 11.5px "JetBrains Mono",monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--nl-mut)!important;padding:12px 14px!important;background:rgba(148,163,184,.06)!important;border-bottom:1px solid var(--nl-line2)!important}
+.page td{padding:12px 14px!important;border-bottom:1px solid var(--nl-line)!important;vertical-align:top}
+.page tr:last-child td{border-bottom:0!important}
+.page .scroll>table,.page .scroll table{margin:0}
+.page .scroll{border-radius:14px;margin:22px 0}
+.page .fig,.page figure.shot img,.page .sitefig{border-radius:16px!important;border:1px solid var(--nl-line2)!important;background:var(--nl-card-solid)}
+.page .cap,.page figcaption{font-size:14px!important;color:var(--nl-mut)!important}
+.page .why,.page .chk,.page .must,.page .fail,.page .call{border:1px solid var(--nl-line2)!important;border-left:3px solid var(--nl-acc)!important;border-radius:14px!important;padding:14px 18px!important;margin:22px 0!important;background:linear-gradient(135deg,var(--nl-acc-soft),transparent)!important}
+.page .why{border-left-color:var(--nl-acc2)!important;background:linear-gradient(135deg,rgba(129,140,248,.1),transparent)!important}
+.page .must{border-left-color:var(--nl-warn)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--nl-warn) 10%,transparent),transparent)!important}
+.page .fail{border-left-color:var(--nl-bad)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--nl-bad) 9%,transparent),transparent)!important}
+.page .n{background:var(--nl-acc)!important;color:var(--nl-on-acc)!important}
+.page nav.toc{border-color:var(--nl-line)!important}
+.page nav.toc a{color:var(--nl-ink2)!important;text-decoration:none}
+.page nav.toc a:hover,.page nav.toc a.on{color:var(--nl-ink)!important;background:var(--nl-acc-soft)!important}
+@media(min-width:1100px){
+  .page nav.toc{background:var(--nl-card)!important;border:1px solid var(--nl-line)!important;border-radius:18px!important;backdrop-filter:blur(8px);top:92px!important}
+  .page nav.toc .tt{color:var(--nl-mut)!important;letter-spacing:.14em!important}
+  .page nav.toc a{border-left:2px solid var(--nl-line)!important;border-radius:0 8px 8px 0!important;padding:6px 10px!important}
+  .page nav.toc a.on{border-left-color:var(--nl-acc)!important}
+}
+.page .src{color:var(--nl-mut)}
+.nl-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--nl-acc),var(--nl-acc2),var(--nl-acc3));box-shadow:0 0 12px var(--nl-glow)}
+
+/* ---------- 8. Responsive ----------------------------------------------- */
+@media(max-width:980px){
+  .nl-hero,.nl-feat,.nl-ah,.nl-ab{grid-template-columns:1fr}
+  .nl-feat .l{border-radius:23px 23px 0 0}.nl-feat .r{border-radius:0 0 23px 23px}
+  .nl-grid,.nl-areas{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .nl-wrap{padding:0 18px}.nl-grid,.nl-areas{grid-template-columns:1fr}
+  .nl-links a:not(.keep){display:none}.nl-hero{padding:56px 0 40px}.nl-feat .l{padding:28px}
+  .nlbar{padding:0 18px!important}.nlbar .r a:not(:first-child){display:none}
+  .nl-stats{gap:24px}.nl-search{min-width:0;flex:1 1 100%}
+}
+
+/* post theme button: the post script writes "Theme: Dark" into it; show an icon instead */
+.nlbar .r button{font-size:0!important}
+.nlbar .r button::before{content:"☾";font-size:15px}
+[data-theme=light] .nlbar .r button::before{content:"☀"}
+.nl-feat p{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.nl-card p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:0 0 auto}
+.nl-card .nl-tags{margin-top:auto}
+#posts .nl-sec-h{justify-content:flex-start}#posts .nl-sec-h h2{margin-right:12px}#posts .nl-search{margin-left:auto}
+.nlbar>a:first-child{gap:0}.nlbar>a:first-child img{margin-right:11px!important}
+.page>header.band{padding-bottom:20px!important}.page>main.band{padding-top:0!important}
+.nl-tog,.nlbar .r button::before{font-size:16px!important}
+
+/* ---------- 9. Illustrated traffic-flow diagrams ------------------------- */
+.page .pstep{gap:8px!important;padding:14px 16px 4px!important;position:relative}
+.page .pstep button{font:600 13px Inter,sans-serif!important;border:1px solid var(--nl-line2)!important;background:var(--nl-card)!important;color:var(--nl-ink2)!important;border-radius:999px!important;padding:6px 13px!important}
+.page .pstep button.on{color:var(--nl-ink)!important;border-color:var(--nl-acc)!important;box-shadow:0 0 0 3px var(--nl-acc-soft)!important}
+.page .pstep button.on .n{background:var(--nl-acc)!important;color:var(--nl-on-acc)!important}
+.page .pstep button.bad.on{border-color:var(--nl-bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--nl-bad) 18%,transparent)!important}
+.page .pstep button.bad.on .n{background:var(--nl-bad)!important;color:#fff!important}
+.page .pstep .nl-play{color:var(--nl-on-acc)!important;background:linear-gradient(90deg,var(--nl-acc),var(--nl-acc2))!important;border:0!important;box-shadow:0 8px 22px -10px var(--nl-glow)}
+.page .pstep .nl-play span{display:inline-block;width:14px;font-size:11px}
+.nl-phprog{position:absolute;left:16px;right:16px;bottom:-4px;height:3px;border-radius:3px;background:var(--nl-line);overflow:hidden;opacity:0;transition:opacity .3s}
+.nl-phprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--nl-acc),var(--nl-acc2))}
+.nl-playing .nl-phprog{opacity:1}
+.page .fig.stepping .ph.cur .tr{stroke-dasharray:14 10;animation:nl-march 1s linear infinite}
+@keyframes nl-march{to{stroke-dashoffset:-24}}
+.nl-pkt circle:first-child{filter:blur(1.5px)}
+.nl-drop{animation:nl-pulse 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nl-pulse{50%{opacity:.45}}
+
+@keyframes nl-swap{from{opacity:.4}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.nl-pkt,.nl-drop{display:none}.page .fig.stepping .ph.cur .tr{animation:none}}
+.page .pstep{display:flex;flex-wrap:wrap;align-items:center}
+.page .pstep button{cursor:pointer;display:inline-flex;align-items:center}
+.page .pstep button .n{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--nl-line2);margin-right:6px;font-size:11px;text-align:center}
+.page .pstep .all{margin-left:auto;font-weight:500!important}
+/* --- Readability fix (Nat, 2026-12-07): never hide a command or part of a screenshot --- */
+.page pre{white-space:pre!important;overflow-wrap:normal!important;word-break:normal!important;overflow-x:auto!important;max-height:none!important;font-size:13px!important;padding:16px 18px!important;scrollbar-width:thin;scrollbar-color:var(--nl-acc) transparent}
+.page pre code{white-space:inherit!important}
+.page pre::-webkit-scrollbar{height:9px}
+.page pre::-webkit-scrollbar-thumb{background:var(--nl-acc);border-radius:9px}
+.page pre::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:9px}
+
+.page table{overflow:visible}
+.page .scroll{overflow-x:auto}
+.page figure.shot .zi{display:block;width:100%;border-radius:10px}
+.page figure.shot img{width:100%!important;max-width:100%!important;height:auto!important;border-radius:10px!important}
+.page .fig,.page .sitefig{border-radius:12px!important}
+/* --- Symmetric post layout (Nat, 2026-12-07: "symmetry is paramount, no shortcuts") ---
+   One centre line for everything. Text runs at a reading width; diagrams, commands, screenshots,
+   tables and check boxes all run at one shared wide width, so nothing is drawn smaller than it was made. */
+@media(min-width:700px){
+  .page{--ww:min(1200px,calc(100vw - var(--nl-sbw,0px) - 96px));--tw:min(800px,var(--ww));display:block!important;max-width:none!important;padding:0 48px!important}
+  .page>header,.page>main{max-width:none!important}
+  .page .wrap{max-width:none!important;padding-left:0!important;padding-right:0!important}
+  .page .wrap>*{max-width:var(--tw);margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+  .page .wrap>pre,.page .wrap>.fig,.page .wrap>figure,.page .wrap>.scroll,.page .wrap>table,.page .wrap>details,
+  .page .wrap>.chk,.page .wrap>.fail,.page .wrap>.walk,.page .wrap>.cap{max-width:var(--ww)!important;width:var(--ww)!important}
+  .page .wrap>ul,.page .wrap>ol{padding-left:26px!important}
+  .page .wrap>ul>li>pre,.page .wrap>ol>li>pre,.page .wrap>ul>li>figure,.page .wrap>ol>li>figure{width:var(--ww)!important;max-width:none!important;margin-left:calc((var(--tw) - var(--ww)) / 2 - 26px)!important}
+  .page nav.toc{position:static!important;width:var(--ww)!important;max-width:var(--ww)!important;margin:8px auto 40px!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center;gap:6px!important;padding:14px 16px!important;box-sizing:border-box}
+  .page nav.toc .tt{width:100%;text-align:center;margin-bottom:4px!important}
+  .page nav.toc a{border-left:0!important;border:1px solid var(--nl-line)!important;border-radius:999px!important;padding:5px 12px!important;font-size:13px!important}
+}
+.page .wrap>table td,.page .wrap>table th{overflow-wrap:break-word}
+@media(max-width:699px){
+  .page .wrap>ul,.page .wrap>ol{padding-left:26px!important}
+  .page .wrap>ul>li>pre,.page .wrap>ol>li>pre,.page .wrap>ul>li>figure,.page .wrap>ol>li>figure{margin-left:-26px!important;width:calc(100% + 26px)!important;max-width:none!important;box-sizing:border-box}
+}
+/* --- One site grid (Nat, 2026-12-07): nav, home, about, footer and post wide blocks share the same edges ---
+   Content box: max 1200px, gutter 48px (tablet and up) or 20px (phone). */
+.nl-wrap{max-width:1296px!important;padding:0 48px!important;box-sizing:border-box}
+.nlbar{padding:0 max(48px,calc((100vw - var(--nl-sbw,0px) - 1200px) / 2))!important}
+@media(max-width:699px){
+  .nl-wrap{padding:0 20px!important}
+  .nlbar{padding:0 20px!important}
+  .page{padding:0 20px!important}
+}
+
+/* --- Review fixes (style reviewer, 2026-12-07) --- */
+/* Headings and prose: balanced lines, no lone words, hyphenated names never split (see natlabs.js) */
+.page h1,.page h2,.page h3,.page h4,.nl-hero h1,.nl-ah h1,.nl-feat h3,.nl-card h4{text-wrap:balance}
+.page p,.page li,.page figcaption,.page .cap,.page .lede,.nl-ab p{text-wrap:pretty}
+.nl-nw{white-space:nowrap}
+/* Zoom controls sit under the picture, never on top of it */
+.page .zi{overflow:visible!important}
+.page .zi>img,.page .zi>svg{position:relative}
+.page .zi-bar{position:static!important;opacity:1!important;display:flex!important;justify-content:flex-end;gap:4px;width:max-content;margin:8px 0 0 auto;background:transparent!important;border:0!important;padding:0!important;line-height:1}
+.page .zi-bar button{background:var(--nl-card-solid)!important;color:var(--nl-ink2)!important;border:1px solid var(--nl-line2)!important;border-radius:8px!important;font:600 13px Inter,sans-serif!important;padding:4px 10px!important}
+.page .zi-bar button:hover{color:var(--nl-ink)!important;border-color:var(--nl-acc)!important}
+.page .zi-pct{color:var(--nl-mut)!important;font:500 12px "JetBrains Mono",monospace!important;min-width:44px;text-align:center;align-self:center}
+.page .zi.zoomed>img,.page .zi.zoomed>svg{clip-path:inset(0)}
+.page .fig .zi-bar{margin:8px 12px 10px auto}
+/* Callouts: every kind is the same width, with the same inner padding, and text uses the full box */
+@media(min-width:700px){
+  .page .wrap>.must,.page .wrap>.why,.page .wrap>ol.call,.page .wrap>.chk,.page .wrap>.fail{max-width:var(--ww)!important;width:var(--ww)!important}
+}
+.page .chk p,.page .fail p,.page .chk li,.page .fail li,.page .must,.page .why,.page ol.call li{max-width:none!important}
+.page ol.call{padding:14px 18px 14px 44px!important}
+.page ol.call li::marker{color:var(--nl-acc);font-weight:700}
+/* Captions: one style */
+.page figcaption,.page .cap,.page figcaption *,.page .cap *{font-style:normal!important}
+/* Play button: space between icon and word */
+.page .pstep .nl-play span{margin-right:6px}
+/* Screenshots: full-window captures use the wide column; tall dialog captures use the reading column (class set in natlabs.js) */
+.page figure.shot.nl-tall .zi{width:min(var(--tw,100%),100%)!important;margin:0 auto}
+.page figure.shot.nl-tall figcaption{width:min(var(--tw,100%),100%);margin-left:auto;margin-right:auto}
+/* Phone tables: labels sit inside the box */
+@media(max-width:600px){
+  .page table.stack td{padding:3px 12px 3px calc(8em + 12px)!important;border-bottom:0!important}
+  .page table.stack td::before{margin-inline-start:-8em}
+  .page table.stack tr{border-bottom:1px solid var(--nl-line)}
+}
+/* Home: cards line up row by row; nothing clipped */
+.nl-grid{align-items:stretch}
+@supports (grid-template-rows:subgrid){
+  .nl-card{display:grid!important;grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+}
+.nl-card p,.nl-feat p{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+.nl-term{white-space:nowrap;overflow-x:auto}
+.nl-foot .nl-wrap>span{font:14px Inter,sans-serif}
+.nl-search kbd{font:500 11px "JetBrains Mono",monospace;color:var(--nl-mut);border:1px solid var(--nl-line2);border-radius:6px;padding:1px 6px}
+@media(max-width:699px){
+  .nl-chips{display:grid!important;grid-template-columns:1fr 1fr;width:100%}
+  .nl-chip{text-align:center}
+  .nl-search kbd{display:none}
+  .nl-term{font-size:11px!important}
+  .nl-kick{font-size:11px!important}
+}
+/* About: one centred column */
+.nl-ah{grid-template-columns:1fr!important;justify-items:center;text-align:center}
+.nl-ah .nl-tags,.nl-ah .nl-links2,.nl-ah>div>div{justify-content:center}
+.nl-ab{grid-template-columns:1fr!important;max-width:800px;margin-left:auto;margin-right:auto}
+.nl-areas,.nl-plat{justify-content:center}
+/* Nav glyphs centred */
+.nl-tog,.nlbar .r button{line-height:1!important}
+.nlbar .r button::before,.nl-tog{display:inline-grid;place-items:center}
+/* Stacked (card) tables on tablets too, so a wide table never pushes past the column */
+@media(max-width:799px){
+  .page table.stack thead{display:none}
+  .page table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--nl-line)}
+  .page table.stack td{display:flow-root;padding:3px 12px 3px calc(8em + 12px)!important;border-bottom:0!important;text-align:start}
+  .page table.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--nl-mut)}
+  .page table.stack td:empty{display:none}
+}
+
+/* Review pass 2 */
+.page figcaption,.page .cap{color:var(--nl-ink2)!important;text-align:left!important;font-size:14px!important}
+.page figcaption b,.page .cap b{color:var(--nl-ink)}
+.nl-ah~.nl-sec-h,.nl-ab~.nl-sec-h,.nl-areas,.nl-box{max-width:800px;margin-left:auto!important;margin-right:auto!important}
+.nl-ab~.nl-sec-h{justify-content:center;text-align:center}
+.nl-box .nl-tags{justify-content:center}
+@media(max-width:699px){.nlbar .r a:not(:first-child){display:inline-flex!important}.nl-term{font-size:10.5px!important}}
+
+/* --- Left alignment (Nat, 2026-12-07: no centring). Everything starts on one left edge: the logo's.
+   Text keeps a reading width (800px); diagrams, commands, screenshots, tables and callouts run the full content width. --- */
+@media(min-width:700px){
+  .page .wrap>*{margin-left:0!important;margin-right:auto!important}
+  .page .wrap>ul>li>pre,.page .wrap>ol>li>pre,.page .wrap>ul>li>figure,.page .wrap>ol>li>figure{margin-left:-26px!important}
+  .page nav.toc{margin-left:0!important;justify-content:flex-start}
+  .page nav.toc .tt{text-align:left}
+  .page .wrap,.page>header,.page>main{margin-left:auto!important;margin-right:auto!important;max-width:var(--ww)!important}
+}
+.page figure.shot.nl-tall .zi,.page figure.shot.nl-tall figcaption{margin-left:0!important;margin-right:auto!important}
+.nl-ah{grid-template-columns:auto 1fr!important;justify-items:start;text-align:left}
+.nl-ah .nl-tags,.nl-ah .nl-links2,.nl-ah>div>div{justify-content:flex-start}
+.nl-ab,.nl-ah~.nl-sec-h,.nl-ab~.nl-sec-h,.nl-areas,.nl-box{margin-left:0!important;margin-right:auto!important}
+.nl-ab~.nl-sec-h{justify-content:flex-start;text-align:left}
+.nl-box .nl-tags,.nl-areas,.nl-plat{justify-content:flex-start}
+@media(max-width:860px){.nl-ah{grid-template-columns:1fr!important}}
+@media(min-width:700px){.page nav.toc{margin-left:auto!important;margin-right:auto!important}}
+/* Left-aligned review fixes */
+.nlbar .r a,.nl-links a{white-space:nowrap}
+@media(max-width:699px){.nlbar .r a{padding:8px 10px!important}}
+/* Reading width for prose inside wide boxes and for captions */
+.page .chk p,.page .fail p,.page .chk li,.page .fail li,.page ol.call li,.page .walk p,.page figcaption,.page .cap{max-width:800px!important}
+.page .must,.page .why{padding-right:max(18px,calc(100% - 800px))!important}
+/* Commands and screenshots inside a box reach the box's inner edges, so they line up with the other command boxes */
+@media(min-width:700px){
+  .page .chk>pre,.page .fail>pre,.page .chk>figure,.page .fail>figure{margin-left:-18px!important;margin-right:-18px!important}
+  .page .walk>pre{margin-left:-14px!important;margin-right:-14px!important}
+}
+/* About: cards and Platforms use the full content width; hero text stays within the reading width; card rows line up */
+.nl-areas,.nl-box,.nl-ah~.nl-sec-h,.nl-ab~.nl-sec-h{max-width:none!important}
+.nl-ah{max-width:none}
+.nl-ah>div:last-child{max-width:566px}
+@supports (grid-template-rows:subgrid){.nl-area{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0}}
+/* Theme button glyph centred */
+.nlbar .r button::before,.nl-tog::before{display:block;line-height:1;transform:translateY(1px)}
+/* ===== Grading round 1 fixes (2026-12-07) ===== */
+/* Commands: prompt lines readable in both themes; quiet scrollbar; consecutive blocks read as one terminal */
+.page pre b,.page pre strong{color:#c9d5e4!important;font-weight:600}
+.page pre{scrollbar-color:rgba(148,163,184,.35) transparent!important;box-shadow:none!important}
+.page pre::-webkit-scrollbar{height:6px!important}
+.page pre::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35)!important}
+.page pre:hover::-webkit-scrollbar-thumb{background:var(--nl-acc)!important}
+.page pre::-webkit-scrollbar-track{background:transparent!important}
+.page pre:has(+pre){margin-bottom:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom-style:dashed!important}
+.page pre+pre{margin-top:0!important;border-top:0!important;border-top-left-radius:0!important;border-top-right-radius:0!important}
+/* Zoom: hidden until you point at a picture, then a small pill in its top-right corner */
+.page .zi{position:relative}
+.page .zi-bar{position:absolute!important;top:10px!important;right:10px!important;margin:0!important;opacity:0!important;pointer-events:none;transition:opacity .15s;background:rgba(7,11,20,.72)!important;backdrop-filter:blur(8px);border:1px solid rgba(148,163,184,.25)!important;border-radius:999px!important;padding:3px 6px!important}
+.page .zi:hover .zi-bar,.page .zi.zoomed .zi-bar,.page .zi-bar:focus-within{opacity:1!important;pointer-events:auto}
+.page .zi-bar button{background:transparent!important;border:0!important;color:#e6edf6!important;padding:2px 8px!important}
+.page .zi-pct{color:#aab6c8!important}
+@media (hover:none){.page .zi-bar{display:none!important}}
+.page .fig .zi-bar{margin:0!important}
+/* Tall dialog screenshots at their real size (width set in natlabs.js) */
+.page figure.shot.nl-tall .zi{width:auto!important;display:inline-block!important;max-width:100%}
+.page figure.shot.nl-tall{text-align:left}
+.page figure.shot.nl-tall figcaption{width:auto!important;max-width:800px!important}
+/* Callouts: the text uses the whole box */
+.page .chk p,.page .fail p,.page .chk li,.page .fail li,.page .walk p{max-width:none!important}
+.page .must,.page .why{padding-right:18px!important}
+.page .why,.page .chk,.page .must,.page .fail{padding:16px 22px!important}
+@media(min-width:700px){.page .chk>pre,.page .fail>pre,.page .chk>figure,.page .fail>figure{margin-left:-22px!important;margin-right:-22px!important}}
+/* Step lists are plain numbered lists, not boxes */
+.page ol.call{border:0!important;background:none!important;padding:0 0 0 26px!important;border-radius:0!important;margin:16px 0!important}
+.page ol.call li{max-width:800px!important;padding-left:4px}
+@media(min-width:700px){.page .wrap>ol.call{width:var(--tw)!important;max-width:var(--tw)!important}}
+/* Captions: one style */
+.page figcaption,.page .cap{font-size:14px!important;line-height:1.55!important;color:var(--nl-mut)!important;margin:10px 0 0!important}
+.page figcaption *,.page .cap *{font-size:inherit!important}
+.page figcaption b,.page .cap b,.page figcaption strong{color:var(--nl-ink)!important;font-weight:600}
+/* Diagrams: one sans-serif face (the EVPN drawings used a serif) */
+.page svg [font-family*="Literata"],.page svg[font-family*="Literata"]{font-family:Inter,system-ui,sans-serif!important}
+/* Phone: detailed diagrams keep a readable size and scroll sideways */
+@media(max-width:699px){.page .fig{overflow-x:auto!important}.page .fig>svg,.page .fig .zi>svg{min-width:720px}}
+/* Theme button: drawn icon, centred */
+.nl-tog,.nlbar .r button{font-size:0!important;color:var(--nl-ink2)!important}
+.nl-tog::before,.nlbar .r button::before{content:""!important;display:block;width:16px;height:16px;margin:auto;background:currentColor;transform:none!important;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-theme=light] .nl-tog::before,[data-theme=light] .nlbar .r button::before{
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='black'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='black'/%3E%3Cpath d='M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8'/%3E%3C/svg%3E")}
+/* Home */
+.nl-stats{display:grid!important;grid-template-columns:repeat(3,auto);gap:48px!important;justify-content:start}
+.nl-feat .r{align-items:flex-start!important;padding-top:48px!important}
+body:has(>.nl-foot){min-height:100vh;display:flex;flex-direction:column}
+body:has(>.nl-foot)>.nl-foot{margin-top:auto!important}
+body:has(>.nl-foot)>main{flex:1 0 auto;width:100%}
+.nl-foot{padding-top:28px!important}
+main+.nl-foot,section+.nl-foot{margin-top:64px}
+/* About */
+.nl-ah{align-items:start!important}
+.nl-ah .nl-role{display:block;line-height:1;margin-top:0}
+.nl-ab{gap:0!important}
+.nl-ab p+p{margin-top:1em!important}
+.nl-ah .nl-tags{gap:10px}
+.nl-ah .nl-tag{font:600 14px Inter,sans-serif!important;padding:9px 16px!important;border-radius:10px!important;height:auto}
+.nl-ah .nl-tag:first-child{background:linear-gradient(90deg,var(--nl-acc),var(--nl-acc2))!important;color:var(--nl-on-acc)!important;border-color:transparent!important}
+/* Post header consistency (post edits round) */
+.page .nl-eyebrow{font:500 12.5px "JetBrains Mono",monospace!important;color:var(--nl-mut)!important;letter-spacing:.02em;margin:0 0 14px!important;text-transform:none}
+.page .nl-eyebrow span{color:var(--nl-acc)}
+.page .nl-intro{margin-top:0}
+.page .goal{font-style:normal!important;color:var(--nl-mut)!important;font-size:15px}
+.page ol.call i,.page .walk i{font-style:normal;font-weight:600;color:var(--nl-ink)}
+/* Grading round 2 fixes */
+.page .nl-eyebrow{display:inline-block!important;line-height:1.8}
+.page .nl-eyebrow .nl-ebc{color:var(--nl-acc)}
+@media(max-width:600px){.page .nl-eyebrow{border:0!important;background:none!important;padding:0!important;box-shadow:none!important;border-radius:0!important}}
+.page nav.toc a{font-family:Inter,sans-serif!important}
+.nl-feat h3,.nl-card h3,.nl-card h4{text-wrap:wrap!important}
+@media(max-width:600px){.nl-stats{grid-template-columns:repeat(3,1fr)!important;gap:16px!important}}
+[data-theme=light] .page pre:has(+pre){border-bottom-color:rgba(148,163,184,.45)!important}
+.page .scroll,.page .fig{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.35) transparent}
+.page .scroll::-webkit-scrollbar,.page .fig::-webkit-scrollbar{height:6px}
+.page .scroll::-webkit-scrollbar-thumb,.page .fig::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35);border-radius:3px}
+/* Code and pictures inside any callout sit inside its padding, same inset as its text */
+.page .chk>pre,.page .fail>pre,.page .chk>figure,.page .fail>figure,.page .walk>pre,.page .must>pre,.page .why>pre{margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important}
+/* Grading round 3 fixes */
+.page :is(.chk,.fail,.must,.why,.walk)>:is(p,ul,ol,h3,h4,h5){max-width:var(--tw)!important}
+.page :is(.chk,.fail,.must,.why,.walk) li{max-width:none!important}
+.page .must,.page .why{padding-right:22px!important}
+.page figure.shot{margin:20px 0 32px!important}
+.page figure.shot figcaption{margin-top:10px!important}
+.page main.band{padding-bottom:72px}
+main+.nl-foot,section+.nl-foot{margin-top:72px!important}
+body:has(>.nl-foot)>main{padding-bottom:0}
+.nl-stats span{white-space:nowrap}
+@media(max-width:600px){.nl-stats span{font-size:10.5px!important;letter-spacing:.05em!important}
+  .page .nl-eyebrow{border:1px solid var(--nl-line2)!important;background:var(--nl-card)!important;padding:6px 12px!important;border-radius:14px!important}
+  .nl-ah .nl-tags{display:grid!important;grid-template-columns:1fr;width:100%}
+  .nl-ah .nl-tag{justify-content:center;text-align:center}}
+.nl-ab{max-width:none!important}.nl-ab p{max-width:800px}
+.nl-box{padding:26px!important}
+.page h4{font:700 17px/1.4 Inter,sans-serif!important;color:var(--nl-ink)!important;margin:28px 0 8px!important}
+.nlbar{height:69px!important}
+/* Grading round 4 fixes */
+.nl-tog,.nlbar .r button{position:relative!important}
+.nl-tog::before,.nlbar .r button::before{position:absolute!important;inset:0!important;margin:auto!important}
+.page pre::-webkit-scrollbar-button{display:none!important;width:0;height:0}
+.page pre::-webkit-scrollbar-track{margin:0 14px}
+.page :is(.why,.chk,.must,.fail){--nl-stripe:var(--nl-acc);position:relative;border-left-width:1px!important;border-left-color:var(--nl-line2)!important}
+.page .why{--nl-stripe:var(--nl-acc2)}.page .must{--nl-stripe:var(--nl-warn)}.page .fail{--nl-stripe:var(--nl-bad)}
+.page :is(.why,.chk,.must,.fail){overflow:hidden}
+.page :is(.why,.chk,.must,.fail)::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--nl-stripe)}
+.nl-sec-h h2,.nl-box .t,.page nav.toc .tt{font:600 12px/1.2 "JetBrains Mono",monospace!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:var(--nl-mut)!important}
+@media(min-width:700px){.page .wrap>h2{max-width:var(--ww)!important}}
+.page figure.shot img{box-shadow:0 0 0 1px var(--nl-line2),0 10px 30px rgba(0,0,0,.22)}
+@media(max-width:699px){
+  .page p,.page li{font-size:16.5px!important;line-height:1.65!important}
+  .page .lede{font-size:18px!important;line-height:1.55!important}
+  .page h2,.page h3,.page h4{text-wrap:pretty}
+  .page figure.shot:not(.nl-tall) .zi{overflow-x:auto!important;scrollbar-width:thin}
+  .page figure.shot:not(.nl-tall) img{min-width:720px!important;width:720px!important;max-width:none!important}
+}
+/* Grading round 5 fixes */
+.page :is(.chk,.fail,.must,.why)>:is(p,ul,ol,h3,h4,h5){max-width:none!important}
+.page :is(.chk,.fail,.must,.why) :is(p,li){font-size:17px!important;line-height:1.78!important}
+body:has(>.nl-foot)>main{padding-bottom:72px!important}
+.page table.stack thead th:first-child{white-space:nowrap}
+.page :not(pre)>code{margin:0!important}
+.page h1{text-wrap:pretty!important}
+[data-theme=light]{--nl-mut:#475569}
+[data-theme=light] .page figure.shot img{box-shadow:0 0 0 1px var(--nl-line),0 6px 18px rgba(15,23,42,.08)}
+.page .scroll::-webkit-scrollbar-button,.page .fig::-webkit-scrollbar-button{display:none;width:0;height:0}
+.page pre::-webkit-scrollbar-track{margin:0 18px}
+@media(max-width:699px){
+  .page figure.shot:not(.nl-tall) img{min-width:1100px!important;width:1100px!important}
+  .nl-stats{grid-template-columns:repeat(3,auto)!important;justify-content:space-between!important}
+  .page :is(.chk,.fail,.must,.why) :is(p,li){font-size:16.5px!important;line-height:1.65!important}
+}
+/* Grading round 6 fixes: one inner inset for every box, quiet scrollbars, phone art */
+:root{--nl-in:20px}
+.page figure.shot .zi::-webkit-scrollbar{height:6px}.page figure.shot .zi::-webkit-scrollbar-thumb{background:rgba(148,163,184,.35);border-radius:3px}.page figure.shot .zi::-webkit-scrollbar-button{display:none;width:0;height:0}
+.page pre{padding:16px var(--nl-in)!important}
+.page th:first-child,.page td:first-child{padding-left:var(--nl-in)!important}
+.page th:last-child,.page td:last-child{padding-right:var(--nl-in)!important}
+.page nav.toc{padding:14px var(--nl-in)!important}
+.page :is(.why,.chk,.must,.fail){padding:16px var(--nl-in)!important}
+.page :is(.chk,.fail,.must,.why)>:first-child{margin-top:0!important}
+.page :is(.chk,.fail,.must,.why)>:first-child+*{margin-top:8px!important}
+@media(max-width:699px){
+  :root{--nl-in:16px}
+  .page pre{padding:14px var(--nl-in)!important}
+  .page :is(.why,.chk,.must,.fail){padding:14px var(--nl-in)!important}
+  .nl-stats{grid-template-columns:repeat(3,1fr)!important;justify-content:stretch!important;gap:16px!important}
+  .nl-feat .r{padding:12px 4px 20px!important}
+  .nl-art{padding:6px!important}
+}
+/* Grading round 7 fixes */
+@media(max-width:600px){.page li,.page p{text-wrap:wrap!important}
+  .page table.stack td{padding-left:calc(9.5em + 12px)!important}
+  .page table.stack td::before{width:9em!important;margin-inline-start:-9.5em!important}}
+.nl-tagl{text-wrap:balance;max-width:600px}
+@media(min-width:861px){.nl-feat .l{padding:40px 26px!important}}
+.nlbar .r a:first-child{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:699px){.page pre{padding-bottom:12px!important}.page pre::-webkit-scrollbar{height:4px!important}}
+/* The in-page contents stays in the flow on every post; the pinned copy below does the following along */
+.page nav.toc{position:static!important}
+/* Contents stays reachable: a slim copy pins under the header once the real one scrolls away */
+.nl-tocbar{position:fixed;top:69px;left:0;right:0;z-index:45;display:flex;gap:6px;align-items:center;
+  padding:7px max(48px,calc((100vw - var(--nl-sbw,0px) - 1200px)/2));box-sizing:border-box;
+  background:var(--nl-nav);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid var(--nl-line);box-shadow:0 12px 28px -22px rgba(0,0,0,.7);
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;
+  transform:translateY(-120%);opacity:0;visibility:hidden;transition:transform .22s ease,opacity .18s ease,visibility .18s;pointer-events:none}
+.nl-tocbar.on{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+.nl-tocbar::-webkit-scrollbar{display:none}
+.nl-tocbar a{flex:none;color:var(--nl-ink2);text-decoration:none;border:1px solid var(--nl-line);border-radius:999px;padding:5px 12px;font:500 13px Inter,sans-serif}
+.nl-tocbar a:hover{color:var(--nl-ink);background:var(--nl-acc-soft)}
+.nl-tocbar a.on{color:var(--nl-ink);background:var(--nl-acc-soft);border-color:var(--nl-acc)}
+@media(max-width:699px){.nl-tocbar{padding:7px 20px}}
+@media(prefers-reduced-motion:reduce){.nl-tocbar{transition:none}}
+.page nav.toc a.on{box-shadow:inset 0 0 0 1px var(--nl-acc)}
+/* Footer on post pages: same gap above it as Home and About */
+body:has(>.nl-foot)>.page{flex:1 0 auto;width:100%;padding-bottom:72px!important;box-sizing:border-box}
+/* Logo colours per theme (same drawing as img/logo.svg) */
+.nl-logo{display:inline-block;flex:none}
+.nl-logo .h{fill:#0f172a;stroke:#0284c7}.nl-logo .l{stroke:#38bdf8}.nl-logo .s{fill:#f1f5f9}.nl-logo .f{fill:#38bdf8}
+[data-theme=light] .nl-logo .h{fill:#ffffff;stroke:#0284c7}
+[data-theme=light] .nl-logo .l{stroke:#0284c7}
+[data-theme=light] .nl-logo .s{fill:#0f172a}
+[data-theme=light] .nl-logo .f{fill:#0284c7}
+.nl-brand .nl-logo,.nlbar>a:first-child .nl-logo{width:32px!important;height:32px!important;margin:0!important;vertical-align:middle!important;filter:drop-shadow(0 0 12px var(--nl-glow))}
+.nlbar>a:first-child .nl-logo{margin-right:11px!important}
+[data-theme=light] .nl-brand .nl-logo,[data-theme=light] .nlbar>a:first-child .nl-logo{filter:none}
+/* Grading round: diagrams and light theme */
+.page .wrap>:is(.chk,.fail,.must,.why):not(:has(pre,figure,table,.scroll,.fig)){width:var(--tw)!important;max-width:var(--tw)!important}
+.page :is(.chk,.fail,.must,.why):has(pre,figure,table,.scroll,.fig)>:is(p,ul,ol){max-width:var(--tw)!important}
+.page :is(.chk,.fail,.must,.why)>pre{width:auto!important;margin-inline:0!important}
+[data-theme=light] .page th{background:#eef2f8!important}
+[data-theme=light] .page td{border-bottom-color:rgba(15,23,42,.10)!important}
+[data-theme=light] .page figure.shot img{box-shadow:0 0 0 1px rgba(15,23,42,.18),0 8px 24px rgba(15,23,42,.12)!important}
+[data-theme=light] .nl-art svg [stroke]{stroke-opacity:.9}
+.page .nl-pkt circle:last-child{filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}
+/* Quiet, thin sideways scrollbars everywhere they are needed */
+.page pre,.page .scroll,.page .fig,.page figure.shot .zi,.page table,.nl-tocbar{scrollbar-width:thin!important;scrollbar-color:rgba(148,163,184,.38) transparent!important}
+.page pre:hover,.page .scroll:hover,.page .fig:hover{scrollbar-color:var(--nl-acc) transparent!important}
+/* Light theme: diagram and hero lines keep their weight on a white page */
+[data-theme=light] #nlg stop:first-child{stop-color:#0369a1;stop-opacity:1}
+[data-theme=light] #nlg stop:last-child{stop-color:#4338ca;stop-opacity:.85}
+[data-theme=light] .nl-art svg>g[opacity]{opacity:1}
+[data-theme=light] .page .fig svg :is(line,path,polyline){stroke-opacity:1}
+.nl-tagl{max-width:48rem!important}
+
+/* ---------- Reviewer round 9: light surfaces, control heights, chips ----- */
+[data-theme=light]{--nl-line:rgba(15,23,42,.14);--nl-line2:rgba(15,23,42,.22)}
+[data-theme=light] :is(.nl-card,.nl-area,.nl-box,.nl-feat,.nl-search,.nl-art){box-shadow:0 1px 2px rgba(15,23,42,.06),0 10px 28px -18px rgba(15,23,42,.22)}
+[data-theme=light] .nl-card:hover{box-shadow:0 2px 4px rgba(15,23,42,.07),0 24px 54px -28px rgba(2,132,199,.35)}
+[data-theme=light] .nl-card,[data-theme=light] .nl-area,[data-theme=light] .nl-box{background:#fff}
+
+/* one control height across nav and filter rows */
+.nl-tog,.nlbar .r button{width:36px!important;height:36px!important}
+.nl-links a,.nlbar .r a{padding:9px 14px!important;line-height:18px!important}
+.nl-chip{padding:9px 14px!important;line-height:18px!important;box-sizing:border-box}
+.nl-search{padding:8px 16px!important;min-height:36px;box-sizing:border-box}
+
+/* inline code chips must not open a gap before the punctuation that follows */
+.page :not(pre)>code{padding:1px 4px!important;margin:0 -1px 0 0!important}
+
+/* diagram captions keep the prose measure */
+.page .fig+p:not([class]),.page .fig figcaption,.page figure.fig figcaption{max-width:var(--tw)!important}
+
+/* phones: stacked table labels sit above their value and use the full line */
+@media(max-width:560px){
+  .page table.stack td{padding:2px 12px 9px 12px!important}
+  .page table.stack td::before{float:none!important;display:block;width:auto!important;margin-inline-start:0!important;
+    font:600 11.5px/1.5 Inter,sans-serif!important;letter-spacing:.06em;text-transform:uppercase}
+}
+
+/* ---------- Reviewer round 10 ---------------------------------------- */
+/* one caption measure, and captions belong to the figure above them */
+.page .wrap>.cap{max-width:var(--tw)!important;width:auto!important}
+.page .cap,.page figcaption{margin:10px 0 44px!important}
+.page figure.shot{margin-bottom:0!important}
+
+/* callouts: no stranded bottom margin on the last child */
+.page :is(.chk,.fail,.must,.why,.walk)>:last-child{margin-bottom:0!important}
+
+/* one gap for both card grids */
+.nl-grid,.nl-areas{gap:22px!important}
+
+/* ordered lists: the digits start on the rail, whatever their width */
+.page .wrap>ol{list-style:none!important;counter-reset:nlol;padding-inline-start:0!important}
+.page .wrap>ol>li{position:relative;padding-inline-start:2.4em}
+.page .wrap>ol>li::before{counter-increment:nlol;content:counter(nlol) ".";position:absolute;left:0;top:0;
+  width:2em;text-align:left;color:var(--nl-mut);font-variant-numeric:tabular-nums}
+
+/* light theme: give secondary ink, chips and the info callout real presence */
+[data-theme=light]{--nl-mut:#475569;--nl-acc:#0369a1;--nl-acc-ink:#0c4a6e}
+[data-theme=light] .page .meta,[data-theme=light] .page .src{color:#45536b!important}
+[data-theme=light] .page nav.toc a,[data-theme=light] .nl-tocbar a{background:#eaf1f8!important;border-color:rgba(15,23,42,.16)!important;color:#1f2937!important}
+[data-theme=light] .page nav.toc a.on,[data-theme=light] .nl-tocbar a.on{background:rgba(3,105,161,.12)!important;border-color:#0369a1!important;color:#0c4a6e!important}
+[data-theme=light] .page .chk{background:rgba(2,132,199,.08)!important}
+[data-theme=light] .page .must,[data-theme=light] .page .why{background:rgba(15,23,42,.045)!important}
+
+/* ---------- Reviewer round 11 ---------------------------------------- */
+/* a phased figure draws its own panel border; drop the outer frame so the
+   two hairlines stop doubling up at the corners */
+.page .fig:has(.pstep){border-color:transparent!important;background:transparent!important}
+
+/* light theme: the diagram muted ink matched the rest of the light palette */
+[data-theme=light]{--mut:#44516a}
+
+/* About hero strap shares the prose measure */
+.nl-tagl{max-width:800px!important}
+
+/* phones: three stats share the line evenly */
+@media(max-width:600px){
+  .nl-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important;justify-content:stretch!important;gap:14px!important}
+  .nl-stats span{white-space:normal!important}
+}
+
+/* ordered lists: digits right-aligned so the gutter to the text is constant */
+.page .wrap>ol>li::before{width:1.7em!important;text-align:right!important}
+.page .wrap>ol>li{padding-inline-start:2.4em}
+
+/* ---------- Reviewer round 12 ---------------------------------------- */
+/* callouts: one shell width (the full rail), prose held to the measure inside */
+.page .wrap>:is(.chk,.fail,.must,.why,.walk){width:var(--ww)!important;max-width:var(--ww)!important}
+.page :is(.chk,.fail,.must,.why,.walk)>:is(p,ul,ol,h3,h4){max-width:var(--tw)!important}
+
+/* diagram labels read over the lines they cross */
+.page .fig svg text{paint-order:stroke;stroke:var(--pane);stroke-width:3px;stroke-linejoin:round}
+.page .fig svg text[fill="#f7f9fa"],.page .fig svg text[fill="#f1f5f9"]{stroke-width:0}
+
+/* dark theme: lift the hard-coded diagram label colours to a readable level */
+html:not([data-theme=light]) .page .fig svg text[fill="#2563eb"]{fill:#7cb8ff!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#005073"]{fill:#63c6ea!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#0b6fa8"]{fill:#6cc5f0!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#c2410c"],
+html:not([data-theme=light]) .page .fig svg text[fill="#ea580c"]{fill:#fdba74!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#475569"]{fill:#9fb0c6!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#64748b"]{fill:#a8b6c9!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#9333ea"]{fill:#c9a6fb!important}
+html:not([data-theme=light]) .page .fig svg text[fill="#dc2626"]{fill:#fca5a5!important}
+
+/* light theme: borders strong enough to bound a white screenshot */
+[data-theme=light]{--nl-line:rgba(15,23,42,.17);--nl-line2:rgba(15,23,42,.26)}
+[data-theme=light] .page .meta,[data-theme=light] .nl-search input::placeholder{color:#44516a!important}
+
+/* phones: the three stat labels share one block height even when one wraps */
+@media(max-width:600px){.nl-stats span{min-height:2.6em}}
+
+/* ---------- Reviewer round 13 ---------------------------------------- */
+/* one callout width: the full rail (this beats the earlier content-sized rule) */
+.page .wrap>:is(.chk,.fail,.must,.why,.walk):not(#x){width:var(--ww)!important;max-width:var(--ww)!important}
+
+/* a lighter halo, so small labels keep their counters */
+.page .fig svg text{stroke-width:2.5px}
+
+/* footer sits evenly in its band */
+.nl-foot{padding:52px 0 52px!important}
+/* the phase progress track shares the panel's edges */
+.nl-phprog{left:0!important;right:0!important}
+
+/* ---------- Reviewer round 14 ---------------------------------------- */
+/* callout prose keeps the measure however the callout is built */
+.page :is(.chk,.fail,.must,.why,.walk) :is(p,li):not(:has(pre,figure,table,.fig)){max-width:var(--tw)!important}
+
+/* featured card: the illustration sits on the card's centre line */
+.nl-feat{align-items:stretch}
+.nl-feat .r{justify-content:center}
+.nl-feat .r>*{margin-block:auto!important}
+
+/* light theme: one border token for every card */
+[data-theme=light] :is(.nl-card,.nl-area,.nl-box,.nl-empty){border-color:#d5d8de!important}
+
+/* a figure that follows a code block gets room to breathe */
+.page pre+:is(figure,.fig),.page .scroll+:is(figure,.fig){margin-top:44px!important}
+/* a callout that is itself a paragraph keeps the rail but wraps on the measure */
+@media(min-width:900px){
+  .page .wrap>p:is(.chk,.fail,.must,.why,.walk){padding-right:calc(var(--ww) - var(--tw) + 20px)!important}
+}
+/* dark theme: the inter-site mesh was drawn in a burnt orange that sinks into the panel */
+html:not([data-theme=light]) .page .fig svg [stroke="#c2410c"]{stroke:#fb923c!important}
+html:not([data-theme=light]) .page .fig svg [stroke="#005073"]{stroke:#38bdf8!important}
+
+/* ---------- Reviewer round 15 ---------------------------------------- */
+/* a code chip that breaks across lines keeps its shape on both halves */
+.page :not(pre)>code{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.page th code,.page thead code{padding:0 2px!important}
+
+/* the section rule sits evenly between the block above and the heading below */
+.page h2{margin-top:56px!important;padding-top:52px!important}
+
+/* light theme: eyebrow labels and figure captions read as quiet, not disabled */
+[data-theme=light]{--nl-mut:#3f4a5c}
+[data-theme=light] :is(.nl-sec-h .t,.nl-mono,.nl-kick,.page nav.toc .tt,.nl-card .ft){color:#3f4a5c!important}
+[data-theme=light] .page :is(figcaption,.cap){color:#3b465a!important}
+
+/* phones: hero buttons start on the left edge like everything else */
+@media(max-width:600px){
+  .nl-ah .nl-tags{justify-content:flex-start!important}
+  .nl-ah .nl-tags a.nl-tag{width:max-content!important;align-self:flex-start!important;text-align:left!important}
+  .nl-feat .r{padding-inline:28px!important}
+}
+
+/* ---------- Reviewer round 16 ---------------------------------------- */
+/* a CLI command in a table header must keep its own case */
+.page :is(th,thead) code{text-transform:none!important;letter-spacing:normal!important}
+
+/* a chip that breaks across lines keeps its shape on both halves */
+.page :not(pre)>code{-webkit-box-decoration-break:clone!important;box-decoration-break:clone!important}
+
+/* light theme: the muted tier reads as secondary, not disabled */
+[data-theme=light]{--nl-mut:#3d4859;--mut:#3d4859}
+[data-theme=light] .page th{color:#2f3c4f!important}
+[data-theme=light] .nl-card .ft,[data-theme=light] .nl-kick{color:#3d4859!important}
+
+/* light theme: dashed secondary paths hold their weight on white */
+[data-theme=light] .nl-art svg [stroke-dasharray],[data-theme=light] .nl-feat svg [stroke-dasharray]{stroke-opacity:1!important}
+
+/* ---------- Reviewer round 17 ---------------------------------------- */
+/* quiet, in-palette scrollbars on the blocks that scroll sideways */
+.page pre::-webkit-scrollbar,.page .scroll::-webkit-scrollbar,.page .fig::-webkit-scrollbar,
+.page table::-webkit-scrollbar,.page figure.shot .zi::-webkit-scrollbar,.nl-tocbar::-webkit-scrollbar{height:9px;width:9px}
+.page pre::-webkit-scrollbar-track,.page .scroll::-webkit-scrollbar-track,.page .fig::-webkit-scrollbar-track,
+.page table::-webkit-scrollbar-track,.page figure.shot .zi::-webkit-scrollbar-track,.nl-tocbar::-webkit-scrollbar-track{background:transparent}
+.page pre::-webkit-scrollbar-thumb,.page .scroll::-webkit-scrollbar-thumb,.page .fig::-webkit-scrollbar-thumb,
+.page table::-webkit-scrollbar-thumb,.page figure.shot .zi::-webkit-scrollbar-thumb,.nl-tocbar::-webkit-scrollbar-thumb{
+  background:rgba(148,163,184,.38);border-radius:999px}
+.page pre:hover::-webkit-scrollbar-thumb,.page .scroll:hover::-webkit-scrollbar-thumb,.page .fig:hover::-webkit-scrollbar-thumb{background:var(--nl-acc)}
+.page pre::-webkit-scrollbar-button,.page .scroll::-webkit-scrollbar-button,.page .fig::-webkit-scrollbar-button,
+.page table::-webkit-scrollbar-button,.page figure.shot .zi::-webkit-scrollbar-button,.nl-tocbar::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+/* a clearer step between h3 and h4 */
+.page h3{font-size:21.5px!important;font-weight:750!important;color:var(--nl-ink)!important;letter-spacing:-.018em!important}
+.page h4{font-size:17px!important;font-weight:700!important;color:var(--nl-ink2)!important;letter-spacing:.005em!important}
+
+/* About hero lede uses the house measure */
+.nl-ah p,.nl-ah .nl-tagl{max-width:800px!important}
+
+/* ---------- Reviewer round 18 ---------------------------------------- */
+/* screenshot wrappers get the same quiet scrollbar as the code blocks */
+.page figure.shot,.page figure.shot .zi,.page figure,.page .zi{scrollbar-width:thin!important;scrollbar-color:rgba(148,163,184,.38) transparent!important}
+.page figure.shot::-webkit-scrollbar,.page figure::-webkit-scrollbar,.page .zi::-webkit-scrollbar{height:9px;width:9px}
+.page figure.shot::-webkit-scrollbar-track,.page figure::-webkit-scrollbar-track,.page .zi::-webkit-scrollbar-track{background:transparent}
+.page figure.shot::-webkit-scrollbar-thumb,.page figure::-webkit-scrollbar-thumb,.page .zi::-webkit-scrollbar-thumb{background:rgba(148,163,184,.38);border-radius:999px}
+.page figure.shot::-webkit-scrollbar-button,.page figure::-webkit-scrollbar-button,.page .zi::-webkit-scrollbar-button{display:none;width:0;height:0}
+
+/* optical left edge: pull the display headings' sidebearing onto the rail */
+.page h1,.nl-hero h1,.nl-ah h1{margin-left:-.02em}
+
+/* ---------- New post variants ---------------------------------------- */
+/* .scen ("real-world scenario") is a callout like .chk/.fail: same rail, same measure */
+.page .wrap>:is(.scen,.note,.tip):not(#x){width:var(--ww)!important;max-width:var(--ww)!important}
+.page :is(.scen,.note,.tip) :is(p,li):not(:has(pre,figure,table,.fig)){max-width:var(--tw)!important}
+@media(min-width:900px){
+  .page .wrap>p:is(.scen,.note,.tip){padding-right:calc(var(--ww) - var(--tw) + 20px)!important}
+}
+.page :is(.scen,.note,.tip)>:last-child{margin-bottom:0!important}
+.page :is(.scen,.note,.tip)>pre{width:auto!important;margin-inline:0!important}

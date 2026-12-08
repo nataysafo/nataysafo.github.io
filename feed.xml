@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>NatLabs</title>
+  <link>https://nataysafo.github.io/</link>
+  <atom:link href="https://nataysafo.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+  <description>Lab-tested guides to data center, WAN and security networks.</description>
+  <language>en</language>
+  <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>Every NAT on a Palo Alto pair: virtual routers, two ISPs and failover, built and broken</title>
+    <link>https://nataysafo.github.io/posts/paloalto-nat-every-type.html</link>
+    <guid isPermaLink="true">https://nataysafo.github.io/posts/paloalto-nat-every-type.html</guid>
+    <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+    <category>NAT</category>
+    <description>One active/passive PA-VM pair, two ISPs and five virtual routers: DIPP per ISP, a routed pool, dynamic IP with fallback, bi-directional static NAT, destination NAT with DNS rewrite, port forwarding, a U-turn web farm, persistent DIPP, NPTv6 and NAT64, each built in the web GUI and the CLI with a check. Then ISP and firewall failures are made on purpose and timed, PBF symmetric return is tested, and four design mistakes are built, measured and fixed. PAN-OS 11.2 on PA-VM.</description>
+  </item>
+  <item>
+    <title>Site-to-site IPsec on PA-VM: two ISPs, a branch behind NAT, and what breaks</title>
+    <link>https://nataysafo.github.io/posts/paloalto-site-to-site-ipsec.html</link>
+    <guid isPermaLink="true">https://nataysafo.github.io/posts/paloalto-site-to-site-ipsec.html</guid>
+    <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Site-to-site VPN</category>
+    <description>Route-based IPsec from two branch firewalls to an HA hub, every step in the web GUI and the CLI with a check: eBGP with BFD over two ISPs, OSPF from behind NAT, import filters and the branch-to-branch path. Then the outages, made on purpose and measured: ISP failures with and without BFD, an unpinned underlay, traffic leaking to the internet, six configuration mistakes, MTU and MSS, and hub failover, where one HA setting turned two minutes of loss into under a second and a frozen firewall caused a 31-minute replay outage. PAN-OS 11.2 on PA-VM.</description>
+  </item>
+  <item>
+    <title>GlobalProtect Remote Access on a PA-VM, Built and Broken Step by Step</title>
+    <link>https://nataysafo.github.io/posts/paloalto-globalprotect-remote-access.html</link>
+    <guid isPermaLink="true">https://nataysafo.github.io/posts/paloalto-globalprotect-remote-access.html</guid>
+    <pubDate>Sun, 06 Dec 2026 12:00:00 GMT</pubDate>
+    <category>Remote access VPN</category>
+    <description>A complete GlobalProtect deployment on one Palo Alto firewall: certificates, user authentication, portal, gateway, split tunnelling, internal DNS and the security policy, each step in the web GUI and in the CLI with a check. Then six design mistakes built on purpose and measured: overlapping home ranges, a missing include route, a pool inside a LAN, full tunnel without rule and NAT, a certificate name mismatch and a bad password. PAN-OS 11.2 on PA-VM.</description>
+  </item>
+  <item>
+    <title>Designing and Deploying Cisco Catalyst SD-WAN, Step by Step</title>
+    <link>https://nataysafo.github.io/posts/sdwan-design-and-deployment.html</link>
+    <guid isPermaLink="true">https://nataysafo.github.io/posts/sdwan-design-and-deployment.html</guid>
+    <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+    <category>SD-WAN</category>
+    <description>Moving a branch network from one MPLS provider to SD-WAN over MPLS, internet and LTE: design decisions, the build, config pushed from vManage, centralized policy and route leaking, DIA and QoS, measured failover tests, and OMP, TLOC, BFD and app-aware routing under the hood. Built on Catalyst 8000v 17.15 with controllers 20.15.</description>
+  </item>
+  <item>
+    <title>Designing and Deploying VXLAN EVPN Multi-Site, Step by Step</title>
+    <link>https://nataysafo.github.io/posts/evpn-multisite-design-and-deployment.html</link>
+    <guid isPermaLink="true">https://nataysafo.github.io/posts/evpn-multisite-design-and-deployment.html</guid>
+    <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
+    <category>VXLAN</category>
+    <description>Four data centers joined with Multi-Site border gateways: the use case, the design decisions, nine build steps, each site's configuration with detailed underlay and overlay diagrams, and how unicast and BUM traffic cross sites. Built on Nexus 9000v, NX-OS 10.5(2).</description>
+  </item>
+</channel>
+</rss>
