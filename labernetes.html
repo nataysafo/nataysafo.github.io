@@ -42,9 +42,29 @@
   <footer class="nl-foot"><div class="nl-wrap"><span>© 2026 NatLabs · Natay Safo</span><span class="nl-mono"><a href="index.html">Posts</a> · <a href="about.html">About</a> · <a href="https://www.linkedin.com/in/nataymenessa">LinkedIn</a> · <a href="mailto:nataymenessa@gmail.com">Email</a></span></div></footer>
 
   <script>
-    (function(){var f=document.getElementById('lbn-tour');
-      addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.lbnTourHeight)f.style.height=e.data.lbnTourHeight+'px'});
-      new MutationObserver(function(){f.contentWindow&&f.contentWindow.postMessage({theme:document.documentElement.getAttribute('data-theme')},location.origin)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    (function(){
+      var f=document.getElementById('lbn-tour');
+      if(!f)return;
+      /* The tour reports documentElement.scrollHeight, which inside a tall iframe
+         is the iframe's own height, so it can never shrink. Measure its content
+         from here instead: same origin, so this is allowed. */
+      function fit(){
+        try{
+          var d=f.contentDocument; if(!d||!d.body)return;
+          var b=d.body,h=0,i,c,bot;
+          for(i=0;i<b.children.length;i++){c=b.children[i];bot=c.offsetTop+c.offsetHeight;if(bot>h)h=bot;}
+          var cs=d.defaultView.getComputedStyle(b);
+          h+=(parseFloat(cs.paddingBottom)||0)+(parseFloat(cs.marginBottom)||0);
+          if(h>200&&Math.abs(h-f.clientHeight)>6)f.style.height=h+'px';
+        }catch(e){}
+      }
+      f.addEventListener('load',fit);
+      setInterval(fit,400);
+      new MutationObserver(function(){
+        try{f.contentWindow.postMessage({theme:document.documentElement.getAttribute('data-theme')},location.origin);}catch(e){}
+        setTimeout(fit,120);
+      }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+      addEventListener('resize',fit);
     })();
   </script>
 </body>
