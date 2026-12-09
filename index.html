@@ -54,6 +54,61 @@
         <p>Draw a network lab in the browser and run it on Kubernetes: every router, switch and firewall as a container, with consoles, packet capture and shared labs. Watch the twelve-chapter tour.</p>
         <span class="nl-soon-go">See the tour &rarr;</span>
       </a>
+      <!-- Labernetes carousel: start -->
+      <section class="lbn-car" aria-roledescription="carousel" aria-label="Labernetes in nine slides">
+        <div class="lbn-car__vp">
+          <ul class="lbn-car__track">
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="1 of 9"><img src="labernetes-carousel/slide-1.webp" width="1080" height="1350" alt="Network labs in your browser: draw a topology, click Deploy, and type on every device's console. It runs on your own Kubernetes cluster; your users only need a browser." decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="2 of 9"><img src="labernetes-carousel/slide-2.webp" width="1080" height="1350" alt="Draw: drag routers, switches and firewalls onto a canvas. Supports Cisco 8000v, XRd, Nexus 9000v, Arista cEOS, Juniper cJunosEvolved, MikroTik CHR, SONiC, Palo Alto, FRRouting and Linux hosts." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="3 of 9"><img src="labernetes-carousel/slide-3.webp" width="1080" height="1350" alt="Deploy: one click and every node boots as a pod on your Kubernetes cluster, a few at a time." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="4 of 9"><img src="labernetes-carousel/slide-4.webp" width="1080" height="1350" alt="Configure: real consoles in a browser tab, with split view and shared sessions." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="5 of 9"><img src="labernetes-carousel/slide-5.webp" width="1080" height="1350" alt="Break it: capture packets on any link live, and add delay, jitter and loss to a running link." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="6 of 9"><img src="labernetes-carousel/slide-6.webp" width="1080" height="1350" alt="Teach: a class of 25 gets 25 private labs, with self-checking tasks." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="7 of 9"><img src="labernetes-carousel/slide-7.webp" width="1080" height="1350" alt="Automate: ask an AI assistant to build, deploy and test a lab through the built-in MCP server." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="8 of 9"><img src="labernetes-carousel/slide-8.webp" width="1080" height="1350" alt="Stay safe: no lab internet by default, roles, 2FA and single sign-on, every MCP call on record, allowed networks." loading="lazy" decoding="async"></li>
+          <li class="lbn-car__slide" role="group" aria-roledescription="slide" aria-label="9 of 9"><img src="labernetes-carousel/slide-9.webp" width="1080" height="1350" alt="Build it. Break it. Learn it. Labernetes: network labs on Kubernetes, from your browser." loading="lazy" decoding="async"></li>
+          </ul>
+        </div>
+        <div class="lbn-car__nav">
+          <button type="button" class="lbn-car__btn" data-dir="-1" aria-label="Previous slide">&#8249;</button>
+          <div class="lbn-car__dots" role="tablist" aria-label="Choose a slide"></div>
+          <button type="button" class="lbn-car__btn" data-dir="1" aria-label="Next slide">&#8250;</button>
+        </div>
+      </section>
+      <style>
+      .lbn-car{max-width:540px;margin:32px auto;font-family:inherit}
+      .lbn-car__vp{overflow:hidden;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.2);touch-action:pan-y}
+      .lbn-car__track{display:flex;margin:0;padding:0;list-style:none;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+      .lbn-car__slide{flex:0 0 100%;margin:0}
+      .lbn-car__slide img{display:block;width:100%;height:auto;aspect-ratio:1080/1350}
+      .lbn-car__nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+      .lbn-car__btn{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,currentColor 35%,transparent);background:transparent;color:inherit;font-size:26px;line-height:1;cursor:pointer}
+      .lbn-car__btn:disabled{opacity:.35;cursor:default}
+      .lbn-car__btn:focus-visible,.lbn-car__dot:focus-visible{outline:2px solid #0b6bcb;outline-offset:2px}
+      .lbn-car__dots{display:flex;gap:4px}
+      .lbn-car__dot{width:24px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+      .lbn-car__dot::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.3}
+      .lbn-car__dot[aria-selected="true"]::before{background:#4aa3ff;opacity:1}
+      @media (prefers-reduced-motion:reduce){.lbn-car__track{transition:none}}
+      </style>
+      <script>
+      (function(){document.querySelectorAll('.lbn-car').forEach(function(root){
+        var track=root.querySelector('.lbn-car__track'),n=track.children.length,dots=root.querySelector('.lbn-car__dots'),
+            prev=root.querySelector('[data-dir="-1"]'),next=root.querySelector('[data-dir="1"]'),i=0,x0=null;
+        for(var k=0;k<n;k++){var b=document.createElement('button');b.type='button';b.className='lbn-car__dot';b.setAttribute('role','tab');b.setAttribute('aria-label','Slide '+(k+1));b.dataset.k=k;dots.appendChild(b)}
+        function go(k){i=Math.max(0,Math.min(n-1,k));track.style.transform='translateX('+(-100*i)+'%)';
+          Array.prototype.forEach.call(track.children,function(s,j){s.setAttribute('aria-hidden',j!==i)});
+          Array.prototype.forEach.call(dots.children,function(d,j){d.setAttribute('aria-selected',j===i)});
+          prev.disabled=i===0;next.disabled=i===n-1}
+        prev.onclick=function(){go(i-1)};next.onclick=function(){go(i+1)};
+        dots.onclick=function(e){var d=e.target.closest('.lbn-car__dot');if(d)go(+d.dataset.k)};
+        root.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
+        var vp=root.querySelector('.lbn-car__vp');
+        vp.addEventListener('pointerdown',function(e){x0=e.clientX});
+        vp.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null});
+        go(0)})})();
+      </script>
+      <!-- Labernetes carousel: end -->
     </section>
 
     <section id="posts">
