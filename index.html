@@ -76,8 +76,8 @@
         </div>
       </section>
       <style>
-      .lbn-car{max-width:540px;margin:32px auto;font-family:inherit}
-      .lbn-car__vp{overflow:hidden;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.2);touch-action:pan-y}
+      .lbn-car{max-width:1200px;margin:32px auto;font-family:inherit}
+      .lbn-car__vp{overflow:hidden;touch-action:pan-y}
       .lbn-car__track{display:flex;margin:0;padding:0;list-style:none;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
       .lbn-car__slide{flex:0 0 100%;margin:0}
       .lbn-car__slide img{display:block;width:100%;height:auto;aspect-ratio:1080/1350}
@@ -90,23 +90,52 @@
       .lbn-car__dot::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.3}
       .lbn-car__dot[aria-selected="true"]::before{background:#4aa3ff;opacity:1}
       @media (prefers-reduced-motion:reduce){.lbn-car__track{transition:none}}
+.lbn-car__track{gap:18px}
+.lbn-car__slide{flex:0 0 calc((100% - 36px)/3)}
+.lbn-car__vp{border-radius:0;box-shadow:none}
+.lbn-car__slide img{border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+@media (max-width:1000px){.lbn-car__slide{flex:0 0 calc((100% - 18px)/2)}}
+@media (max-width:640px){.lbn-car__track{gap:0}.lbn-car__slide{flex:0 0 100%}}
       </style>
       <script>
       (function(){document.querySelectorAll('.lbn-car').forEach(function(root){
         var track=root.querySelector('.lbn-car__track'),n=track.children.length,dots=root.querySelector('.lbn-car__dots'),
             prev=root.querySelector('[data-dir="-1"]'),next=root.querySelector('[data-dir="1"]'),i=0,x0=null;
-        for(var k=0;k<n;k++){var b=document.createElement('button');b.type='button';b.className='lbn-car__dot';b.setAttribute('role','tab');b.setAttribute('aria-label','Slide '+(k+1));b.dataset.k=k;dots.appendChild(b)}
-        function go(k){i=Math.max(0,Math.min(n-1,k));track.style.transform='translateX('+(-100*i)+'%)';
-          Array.prototype.forEach.call(track.children,function(s,j){s.setAttribute('aria-hidden',j!==i)});
+        var per=1,stops=n;
+  function per_(){return innerWidth>1000?3:(innerWidth>640?2:1)}
+  function dotsBuild(){per=per_();stops=Math.max(1,n-per+1);dots.innerHTML='';
+    for(var k=0;k<stops;k++){var b=document.createElement('button');b.type='button';b.className='lbn-car__dot';b.setAttribute('role','tab');b.setAttribute('aria-label','Slide '+(k+1));b.dataset.k=k;dots.appendChild(b)}}
+  dotsBuild();
+        function go(k){i=Math.max(0,Math.min(stops-1,k));
+    var s=track.children[i];track.style.transform='translateX('+(-(s.offsetLeft-track.children[0].offsetLeft))+'px)';
+          Array.prototype.forEach.call(track.children,function(s,j){s.setAttribute('aria-hidden',j<i||j>=i+per)});
           Array.prototype.forEach.call(dots.children,function(d,j){d.setAttribute('aria-selected',j===i)});
-          prev.disabled=i===0;next.disabled=i===n-1}
-        prev.onclick=function(){go(i-1)};next.onclick=function(){go(i+1)};
-        dots.onclick=function(e){var d=e.target.closest('.lbn-car__dot');if(d)go(+d.dataset.k)};
+          if(typeof stopped!=='undefined'&&stopped){prev.disabled=i===0;next.disabled=i===stops-1}}
+        prev.onclick=function(){var w=!stopped;stop();go(w&&i===0?stops-1:i-1)};
+        next.onclick=function(){var w=!stopped;stop();go(w&&i===stops-1?0:i+1)};
+        dots.onclick=function(e){var d=e.target.closest('.lbn-car__dot');if(d){stop();go(+d.dataset.k)}};
         root.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
         var vp=root.querySelector('.lbn-car__vp');
         vp.addEventListener('pointerdown',function(e){x0=e.clientX});
-        vp.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null});
-        go(0)})})();
+        vp.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0;if(Math.abs(dx)>40){stop();go(i+(dx<0?1:-1))}x0=null});
+        go(0);
+        /* rotate on its own: 6s a slide, 9 wraps to 1, paused while hovered or
+           focused or off screen, and stopped for good once the reader steers */
+        var timer=null,held=false,seen=true,
+            calm=matchMedia('(prefers-reduced-motion:reduce)').matches,stopped=calm;
+        function tick(){if(held||!seen||document.hidden)return;go(i>=stops-1?0:i+1)}
+        function play(){if(stopped||timer)return;timer=setInterval(tick,6000)}
+        function stop(){stopped=true;if(timer){clearInterval(timer);timer=null}
+          prev.disabled=i===0;next.disabled=i===stops-1}
+        function hold(v){held=v;if(!v&&!stopped)track.style.transition='';}
+        root.addEventListener('mouseenter',function(){hold(true)});
+        root.addEventListener('mouseleave',function(){hold(false)});
+        root.addEventListener('focusin',function(){hold(true)});
+        root.addEventListener('focusout',function(){hold(false)});
+        if(window.IntersectionObserver)new IntersectionObserver(function(es){seen=es[0].isIntersecting},{threshold:.35}).observe(root);
+        if(stopped){prev.disabled=i===0;next.disabled=i===stops-1}else{prev.disabled=false;next.disabled=false;play()}
+        addEventListener('resize',function(){var p=per_();if(p!==per){dotsBuild();go(Math.min(i,stops-1))}else go(i)});
+        })})();
       </script>
       <!-- Labernetes carousel: end -->
     </section>
