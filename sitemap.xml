@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://nataysafo.github.io/</loc><lastmod>2026-12-07</lastmod><priority>1.0</priority></url>
-  <url><loc>https://nataysafo.github.io/labernetes.html</loc><lastmod>2026-12-07</lastmod><priority>0.6</priority></url>
-  <url><loc>https://nataysafo.github.io/about.html</loc><lastmod>2026-12-07</lastmod><priority>0.5</priority></url>
+  <url><loc>https://nataysafo.github.io/</loc><lastmod>2026-12-10</lastmod><priority>1.0</priority></url>
+  <url><loc>https://nataysafo.github.io/labernetes.html</loc><lastmod>2026-12-10</lastmod><priority>0.6</priority></url>
+  <url><loc>https://nataysafo.github.io/about.html</loc><lastmod>2026-12-10</lastmod><priority>0.5</priority></url>
+  <url><loc>https://nataysafo.github.io/posts/isis-underlay-for-srv6.html</loc><lastmod>2026-12-10</lastmod><priority>0.8</priority></url>
   <url><loc>https://nataysafo.github.io/posts/paloalto-nat-every-type.html</loc><lastmod>2026-12-07</lastmod><priority>0.8</priority></url>
   <url><loc>https://nataysafo.github.io/posts/paloalto-site-to-site-ipsec.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>
   <url><loc>https://nataysafo.github.io/posts/paloalto-globalprotect-remote-access.html</loc><lastmod>2026-12-06</lastmod><priority>0.8</priority></url>

@@ -160,6 +160,28 @@
     // ======================================================================
     const POSTS = [
       {
+        id: 'NL-006',
+        slug: 'isis-underlay-for-srv6',
+        url: 'posts/isis-underlay-for-srv6.html',
+        title: 'IS-IS, the underlay for SRv6',
+        subtitle: 'Every SRv6 path is built on top of an underlay, the IGP that floods the loopbacks and SRv6 locators to every router. In Cisco\'s SRv6 reference design, that underlay is IS-IS. This post shows why, straight from the packets of our own SRv6 core: no IP addresses on the links, and TLVs that let one protocol grow from IPv4 in 1990 to SRv6 today.',
+        domain: 'routing',
+        topic: 'IS-IS',
+        rfc: 'RFC 1195',
+        rfcs: ['RFC 1195', 'RFC 5120', 'RFC 5303', 'RFC 5305', 'RFC 5308', 'RFC 9352', 'RFC 3277', 'RFC 3787'],
+        vendors: ['IOS XR'],
+        depth: 'Design Guide',
+        series: null,
+        seriesPart: null,
+        readTime: '25 min',
+        updated: '2026-12-10',
+        lab: true,
+        keywords: 'isis is-is srv6 underlay tlv level-2-only point-to-point unnumbered three-way handshake overload bit pcap ios xr xrd',
+        sections: [
+          ['the-lab-in-this-post', 'The lab in this post'], ['1-why-is-is', '1. Why IS-IS?'], ['2-how-is-is-works-three-packet-types-four-steps', '2. How IS-IS works: three packet types, four steps'], ['3-the-header-8-bytes-that-every-packet-shares', '3. The header: 8 bytes that every packet shares'], ['4-tlvs-where-everything-actually-lives', '4. TLVs: where everything actually lives'], ['5-level-1-level-2-and-level-1-2', '5. Level 1, level 2 and level 1-2'], ['6-our-lab-level-2-only-and-how-it-s-configured', '6. Our lab: level 2 only, and how it\'s configured'], ['7-we-broke-it-on-purpose', '7. We broke it on purpose'], ['8-the-next-hop-nobody-configured', '8. The next hop nobody configured'], ['9-why-point-to-point', '9. Why point-to-point?'], ['10-does-the-area-matter', '10. Does the area matter?'], ['11-the-router-that-says-not-through-me', '11. The router that says "not through me"'], ['12-two-things-i-didn-t-ask-about', '12. Two things I didn\'t ask about'], ['13-try-it-yourself', '13. Try it yourself'], ['14-coming-next', '14. Coming next'], ['sources', 'Sources']
+        ]
+      },
+      {
         id: 'NL-005',
         slug: 'pa-nat',
         url: 'posts/paloalto-nat-every-type.html',
@@ -396,8 +418,48 @@ interface nve1
       ${ICO.fw(95, 150, 56, '#ea580c')}${ICO.lbl(95, 198, 'BRANCH', 12, 'var(--nl-ink)', 600)}${ICO.lbl(95, 214, 'firewall', 10.5, 'var(--nl-mut)')}
       ${ICO.fw(321, 150, 42, '#ea580c')}${ICO.fw(369, 150, 42, '#ea580c')}${ICO.lbl(345, 198, 'HUB', 12, 'var(--nl-ink)', 600)}${ICO.lbl(345, 214, 'HA pair', 10.5, 'var(--nl-mut)')}
       ${ICO.lbl(220, 42, 'primary · IKEv2 · BFD', 12, 'var(--nl-acc)')}${ICO.lbl(220, 292, 'backup path', 12, 'var(--nl-mut)')}`;
+    // card picture: a post's own diagram if it has one, else a drawing by domain, else the fabric
+    const isisCore = () => {
+      const N = { C1: [215, 114], C2: [600, 114], C3: [215, 260], C4: [600, 260] };
+      const T = '#14b8a6', S = 46, H = S / 2;
+      const tx = (x, y, t, sz, fill, w, anc) => `<text x="${x}" y="${y}" text-anchor="${anc || 'middle'}" font-family="JetBrains Mono,ui-monospace,monospace" font-size="${sz}" font-weight="${w || 400}" fill="${fill}" stroke="var(--nl-card-solid)" stroke-width="5" paint-order="stroke">${t}</text>`;
+      const rtr = ([x, y]) => `<g transform="translate(${x - H} ${y - H})">
+        <rect width="${S}" height="${S}" rx="8" fill="#eef3f7" stroke="#33505f" stroke-width="1.6"/>
+        <g stroke="#2f4858" stroke-width="1.8" marker-end="url(#nlra)">
+          <line x1="23" y1="23" x2="12" y2="12"/><line x1="23" y1="23" x2="34" y2="12"/>
+          <line x1="23" y1="23" x2="12" y2="34"/><line x1="23" y1="23" x2="34" y2="34"/>
+        </g>
+        <circle cx="${S - 4}" cy="4" r="3.8" fill="#22c55e"/></g>`;
+      const link = (a, b, w) => `<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="${T}" stroke-width="${w}" stroke-linecap="round"/>`;
+      const dot = (path, dur) => `<g><circle r="6.5" fill="${T}" filter="url(#nlgl)"/><circle r="2.8" fill="#ecfeff"/><animateMotion dur="${dur}" repeatCount="indefinite" path="${path}"/></g>`;
+
+      let s = `<defs><filter id="nlgl"><feGaussianBlur stdDeviation="3.5"/></filter>
+        <marker id="nlra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f4858"/></marker></defs>`;
+      s += `<rect x="18" y="30" width="724" height="294" rx="18" fill="none" stroke="var(--nl-acc)" stroke-width="1.6" stroke-dasharray="7 7" opacity=".55"/>`;
+      s += tx(42, 56, 'IS-IS core · level 2', 13, 'var(--nl-acc)', 600, 'start');
+      s += '<g>' + link('C1', 'C4', 1.8) + link('C2', 'C3', 1.8) + link('C1', 'C3', 1.8)
+             + link('C2', 'C4', 1.8) + link('C3', 'C4', 1.8) + link('C1', 'C2', 2.6) + '</g>';
+      s += dot('M215 114 L600 114', '2.8s') + dot('M600 260 L215 260', '3.6s');
+      for (const k in N) s += rtr(N[k]);
+      s += tx(407, 80, 'BE12 · Te0/0/0/0 · captured', 12.5, 'var(--nl-acc)', 500);
+      s += tx(407, 302, 'BE34 · Te0/0/0/0', 12, 'var(--nl-mut)');
+      s += tx(203, 182, 'BE13', 12, 'var(--nl-mut)', 400, 'end') + tx(203, 198, 'Te0/0/0/2', 12, 'var(--nl-mut)', 400, 'end');
+      s += tx(612, 182, 'BE24', 12, 'var(--nl-mut)', 400, 'start') + tx(612, 198, 'Te0/0/0/2', 12, 'var(--nl-mut)', 400, 'start');
+      s += tx(252, 152, 'BE14 · Te0/0/0/1', 12, 'var(--nl-mut)', 400, 'start');
+      s += tx(563, 152, 'BE23 · Te0/0/0/1', 12, 'var(--nl-mut)', 400, 'end');
+      s += tx(181, 110, 'C1', 16, 'var(--nl-ink)', 700, 'end') + tx(181, 127, 'DC1 · P router', 11.5, 'var(--nl-mut)', 400, 'end');
+      s += tx(634, 110, 'C2', 16, 'var(--nl-ink)', 700, 'start') + tx(634, 127, 'DC1 · P router', 11.5, 'var(--nl-mut)', 400, 'start');
+      s += tx(181, 256, 'C3', 16, 'var(--nl-ink)', 700, 'end') + tx(181, 273, 'DC2 · P router', 11.5, 'var(--nl-mut)', 400, 'end');
+      s += tx(634, 256, 'C4', 16, 'var(--nl-ink)', 700, 'start') + tx(634, 273, 'DC2 · P router', 11.5, 'var(--nl-mut)', 400, 'start');
+      return s;
+    };
+    const ART_BY_SLUG = { 'isis-underlay-for-srv6': ['0 0 760 350', isisCore] };
     const ART = { security: tunnel, wan: tunnel };
-    const artFor = p => `<svg viewBox="0 0 440 300" style="width:100%;height:auto;display:block">${(ART[p.domain] || fabric)()}</svg>`;
+    const artFor = p => {
+      const own = ART_BY_SLUG[p.slug];
+      const [vb, fn] = own || ['0 0 440 300', ART[p.domain] || fabric];
+      return `<svg class="nl-art${own ? ' nl-art-own' : ''}" viewBox="${vb}" style="width:100%;height:auto;display:block">${fn()}</svg>`;
+    };
 
     // stats + hero
     const mins = POSTS.reduce((n, p) => n + (parseInt(p.readTime) || 0), 0);

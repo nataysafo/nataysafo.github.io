@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IS-IS, the underlay for SRv6 · NatLabs</title>
+<link rel="canonical" href="https://nataysafo.github.io/posts/isis-underlay-for-srv6.html">
+<meta name="description" content="Every SRv6 path is built on top of an underlay, the IGP that floods the loopbacks and SRv6 locators to every router. In Cisco's SRv6 reference design, that underlay is IS-IS. This post shows why, straight from the packets of our own SRv6 core: no IP addresses on the links,…">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="NatLabs">
+<meta property="og:title" content="IS-IS, the underlay for SRv6">
+<meta property="og:description" content="Every SRv6 path is built on top of an underlay, the IGP that floods the loopbacks and SRv6 locators to every router. In Cisco's SRv6 reference design, that underlay is IS-IS. This post shows why, straight from the packets of our own SRv6 core: no IP addresses on the links,…">
+<meta property="og:url" content="https://nataysafo.github.io/posts/isis-underlay-for-srv6.html">
+<meta property="og:image" content="https://nataysafo.github.io/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:published_time" content="2026-12-10">
+<meta property="article:author" content="Natay Safo">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/logo.svg" type="image/svg+xml">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--surface:#f8fafc;--surface2:#f1f5f9;--ink:#0f172a;--ink2:#475569;--mut:#64748b;--line:#e2e8f0;--pru:#0284c7;--soft:rgba(2,132,199,.1);--pane:#f8fafc;--car:#c1121f;--ok:#059669;--amb:#b45309}
+[data-theme=dark]{color-scheme:dark;--bg:#0b0f19;--surface:#111827;--surface2:#1e293b;--ink:#f1f5f9;--ink2:#cbd5e1;--mut:#94a3b8;--line:#1f2937;--pru:#38bdf8;--soft:rgba(56,189,248,.12);--pane:#111827;--car:#fb7185;--ok:#34d399;--amb:#fbbf24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;font-weight:600;margin:0 0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;font-weight:600;margin:56px 0 12px;text-wrap:balance;scroll-margin-top:70px}
+h3{font-size:19px;margin:30px 0 6px;scroll-margin-top:70px}
+p,li{max-width:76ch}
+.lede{font-size:18px;color:var(--mut);max-width:72ch}
+.meta{font-size:14px;color:var(--mut)}
+nav.scroll{display:flex;gap:20px;white-space:nowrap;padding:10px max(5vw,16px);border-block:1px solid var(--line);font-size:14px;background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:3}}
+nav a{flex:none;color:var(--pru);text-decoration:none}nav a:hover{text-decoration:underline}
+a{color:var(--pru)}
+.fig{margin:18px 0 6px;border:1px solid var(--line);background:var(--pane)}
+.fig svg{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--mut);margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+pre{overflow-x:auto;background:var(--pane);border:1px solid var(--line);padding:12px 14px;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;margin:10px 0}
+code{font:0.9em "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:13px;padding:1px 7px;border-radius:3px;border:1px solid currentColor;white-space:nowrap;font-family:system-ui,sans-serif;color:var(--mut)}
+.why{border-left:3px solid var(--pru);padding:2px 0 2px 14px;margin:10px 0}
+.src{font-size:14px;color:var(--mut)}
+.ir{color:var(--pru);font-weight:600}.mc{color:var(--car);font-weight:600}
+.scroll{overflow-x:auto}
+html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.n{display:inline-block;min-width:1.5em;padding:0 4px;margin-left:6px;border-radius:9px;background:var(--pru);color:var(--bg);font:600 11.5px/1.5 system-ui,sans-serif;text-align:center}
+ol.call{font-size:15.5px;padding-left:1.6em}ol.call li{margin:4px 0}ol.call li::marker{font-weight:600;color:var(--pru)}
+.must{border-left:3px solid var(--amb);background:color-mix(in srgb,var(--amb) 9%,transparent);padding:8px 14px;margin:14px 0}
+details{margin:6px 0;border:1px solid var(--line)}details summary{cursor:pointer;padding:6px 12px;font-size:15px;color:var(--pru)}details pre{margin:0;border:0;border-top:1px solid var(--line)}
+table.params{font-size:14px}table.params td:first-child{color:var(--mut);white-space:nowrap}table.params td{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px}table.params td:first-child{font-family:Inter,sans-serif;font-size:14px}
+/* blog template layout: content + sticky section list */
+.page{max-width:1280px;margin:0 auto;padding:0 max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr)}
+.page .band{padding-inline:0}.page .wrap{max-width:none}
+h1{font-weight:700;letter-spacing:-.02em}h2,h3{font-weight:700;letter-spacing:-.01em}
+.lede{color:var(--ink2)}
+th{border-bottom:1px solid var(--line);font:600 12px/1.4 "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:var(--surface2)}
+pre{border-radius:10px;background:var(--surface)}
+.fig{border-radius:12px;overflow:hidden}
+details{border-radius:10px;overflow:hidden}
+.why{border-left-color:var(--pru)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-bottom:1px solid var(--line);position:static;white-space:normal;background:none;font-size:13px}
+nav.toc .tt{display:none}
+nav.toc a{font:12px "JetBrains Mono",monospace;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);text-decoration:none}
+nav.toc a:hover,nav.toc a.on{border-color:var(--pru);color:var(--pru);background:var(--soft)}
+@media(min-width:1100px){
+ .page{grid-template-columns:minmax(0,1fr) 230px;column-gap:56px}
+ .page>header{grid-column:1;grid-row:1}.page>main{grid-column:1;grid-row:2}
+ nav.toc{grid-column:2;grid-row:1/span 2;align-self:start;position:sticky;top:84px;margin-top:40px;flex-direction:column;flex-wrap:nowrap;gap:2px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+ nav.toc .tt{display:block;font:600 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:8px}
+ nav.toc a{font:14px/1.4 Inter,sans-serif;border:0;background:none;padding:5px 8px;color:var(--ink2)}
+}
+.nlbar{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font:600 15px/1.4 "JetBrains Mono",monospace}
+.nlbar a{color:var(--ink);text-decoration:none}.nlbar a b{color:var(--pru);font-weight:600}
+.nlbar .r{display:flex;gap:8px;align-items:center}
+.nlbar .r a,.nlbar .r button{font:400 12px "JetBrains Mono",monospace;color:var(--ink);border:1px solid var(--line);background:var(--surface2);padding:6px 12px;border-radius:8px;cursor:pointer}
+.nlbar .r a{color:var(--pru)}.nlbar .r a:hover,.nlbar .r button:hover{border-color:var(--pru)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--pru);outline-offset:2px}
+
+figure.shot{margin:16px 0 8px}figure.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px}figure.shot figcaption{font-size:14px;color:var(--mut);margin:6px 0 0}
+.chk{border-left:3px solid var(--pru);background:var(--soft);padding:8px 14px;margin:14px 0;border-radius:0 10px 10px 0}.chk>b:first-child,.fail>b:first-child{display:block;margin-bottom:2px}
+.fail{border-left:3px solid var(--car);background:color-mix(in srgb,var(--car) 7%,transparent);padding:8px 14px;margin:14px 0;border-radius:0 10px 10px 0}
+.goal{font-style:italic;color:var(--mut);margin:4px 0 10px}
+/* command output blocks */
+:root{--pre-bg:#2f3337;--pre-ink:#f3f4f1;--pre-line:#2f3337}
+[data-theme=dark]{--pre-bg:#fffff0;--pre-ink:#1f2328;--pre-line:#e8e6d0}
+pre,details pre{background:var(--pre-bg);color:var(--pre-ink);border-color:var(--pre-line)}
+/* screenshot viewer */
+.zi{position:relative;overflow:hidden;touch-action:pan-y;line-height:0}
+.zi>img,.zi>svg{transform-origin:0 0;display:block;user-select:none;-webkit-user-drag:none}
+.zi.zoomed{touch-action:none;cursor:grab}
+.zi.zoomed:active{cursor:grabbing}
+.zi-bar{position:absolute;top:8px;right:8px;display:flex;gap:4px;align-items:center;line-height:1;background:rgba(17,24,39,.82);border:1px solid #334155;border-radius:9px;padding:4px 6px;opacity:.35;transition:opacity .15s}
+.zi:hover .zi-bar,.zi.zoomed .zi-bar,.zi-bar:focus-within{opacity:1}
+.zi-bar button{font:600 14px Inter,system-ui,sans-serif;color:#f1f5f9;background:#1e293b;border:1px solid #334155;border-radius:6px;padding:3px 9px;cursor:pointer}
+.zi-bar button:hover{background:#334155}
+.zi-pct{color:#cbd5e1;font:500 12px "JetBrains Mono",monospace;min-width:42px;text-align:center}
+@media (hover:none){.zi-bar{opacity:.9}}
+figure.shot .zi{border-radius:12px}
+
+pre b{font-weight:600;opacity:.75}
+.pstep{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0;align-items:center}
+.pstep button{font:600 13px Inter,system-ui,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:5px 11px;cursor:pointer}
+.pstep button .n{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--line);margin-right:6px;font-size:11px;text-align:center}
+.pstep button.on{border-color:#d97706;box-shadow:inset 0 -3px 0 #d97706}
+.pstep button.on .n{background:#d97706;color:#fff}
+.pstep button.bad.on{border-color:#dc2626;box-shadow:inset 0 -3px 0 #dc2626}.pstep button.bad.on .n{background:#dc2626}
+.pstep .all{margin-left:auto;font-weight:500;color:var(--mut)}
+.pstep .hint{font-size:12px;color:var(--mut);margin-left:4px}
+.fig .ph{transition:opacity .25s}
+@keyframes pflow{to{stroke-dashoffset:-36}}
+.fig.stepping .ph.cur .tr{stroke-dasharray:12 6;animation:pflow 1.1s linear infinite}
+@media (prefers-reduced-motion: reduce){.fig.stepping .ph.cur .tr{animation:none;stroke-dasharray:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/natlabs.css">
+<script src="../assets/natlabs.js"></script>
+</head>
+<body>
+<div class="nl-progress"></div>
+<div class="nlbar"><a href="../index.html"><img src="../img/logo.svg" alt="" width="22" height="22" style="vertical-align:-5px;margin-right:8px">Nat<b>Labs</b></a><span class="r"><a href="../index.html">← All posts</a><a href="../about.html">About</a><button id="theme-toggle" type="button">Theme: Dark</button></span></div>
+<div class="page">
+<header class="band"><div class="wrap">
+<h1>IS-IS, the underlay for SRv6</h1>
+<p class="lede">Every SRv6 path is built on top of an underlay, the IGP that floods the loopbacks and SRv6 locators to every router. In Cisco's SRv6 reference design, that underlay is IS-IS. This post shows why, straight from the packets of our own SRv6 core: no IP addresses on the links, and TLVs that let one protocol grow from IPv4 in 1990 to SRv6 today.</p>
+<p class="meta">IOS XR 26.2.2 on XRd vRouter, four core routers on Labernetes, one packet capture</p>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><span class="tt">In this post</span><a href="#the-lab-in-this-post">The lab in this post</a><a href="#1-why-is-is">1. Why IS-IS?</a><a href="#2-how-is-is-works-three-packet-types-four-steps">2. How IS-IS works: three packet types, four steps</a><a href="#3-the-header-8-bytes-that-every-packet-shares">3. The header: 8 bytes that every packet shares</a><a href="#4-tlvs-where-everything-actually-lives">4. TLVs: where everything actually lives</a><a href="#5-level-1-level-2-and-level-1-2">5. Level 1, level 2 and level 1-2</a><a href="#6-our-lab-level-2-only-and-how-it-s-configured">6. Our lab: level 2 only, and how it&#x27;s configured</a><a href="#7-we-broke-it-on-purpose">7. We broke it on purpose</a><a href="#8-the-next-hop-nobody-configured">8. The next hop nobody configured</a><a href="#9-why-point-to-point">9. Why point-to-point?</a><a href="#10-does-the-area-matter">10. Does the area matter?</a><a href="#11-the-router-that-says-not-through-me">11. The router that says &quot;not through me&quot;</a><a href="#12-two-things-i-didn-t-ask-about">12. Two things I didn&#x27;t ask about</a><a href="#13-try-it-yourself">13. Try it yourself</a><a href="#14-coming-next">14. Coming next</a><a href="#sources">Sources</a></nav>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+
+<h2 id="the-lab-in-this-post">The lab in this post</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lab</th><th>Nodes</th><th>Role in this step</th></tr></thead><tbody>
+<tr><td data-l="Lab">Core, IS-IS instance <code>core</code></td><td data-l="Nodes">C1–C4</td><td data-l="Role in this step">Level 2 only, area 49.0000, point-to-point on all six core bundles</td></tr>
+<tr><td data-l="Lab">Platform</td><td data-l="Nodes">XRd vRouter 26.2.2</td><td data-l="Role in this step">IOS XR in a VM, running on Labernetes</td></tr>
+<tr><td data-l="Lab">Captured link</td><td data-l="Nodes">BE12</td><td data-l="Role in this step">C1 Te0/0/0/0 to C2 Te0/0/0/0, Labernetes capture, unfiltered (IS-IS plus LACP, ARP and ND)</td></tr>
+</tbody></table></div>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-00.png" alt="The lab exactly as it is in Labernetes: four XRd vRouters and the six core" loading="lazy"><figcaption>The lab exactly as it is in Labernetes: four XRd vRouters and the six core links (eth1 to eth3 on each router), drawn with the app's own node icon and link colours. Every link is a one-member LACP bundle with the same number on both ends.</figcaption></figure>
+<h2 id="1-why-is-is">1. Why IS-IS?</h2>
+<p>Cisco's SRv6 reference design, <a href="https://xrdocs.io/design/blogs/latest-converged-sdn-transport-srv6">Converged SDN Transport on xrdocs</a>, puts it plainly: "It is recommended to utilize IS-IS as an IPv6 IGP." IS-IS is the underlay. It carries every loopback and every SRv6 locator, and SRv6 builds its paths on top. So the first question is: why IS-IS?</p>
+<div class="why"><b>The question</b><p><b>What makes IS-IS the usual choice for an SRv6 core?</b> <i>Hint: think about what IS-IS needs before two routers can talk, and what OSPF needs.</i></p></div>
+<p><b>My answer:</b> "Mostly ease of deployment. You don't need IPs."</p>
+<p>That's the big one, and our lab proves it. IS-IS is not an IP protocol. Its packets ride directly inside Ethernet frames, with no IP header at all (RFC 1195: "IS-IS packets are encapsulated using the normal method for transmission of OSI packets"). Two routers can form an adjacency without a single IP address on the link. IP only rides along as data inside the packets.</p>
+<p>Look at BE12. It has no IPv4 address (it borrows Loopback0) and only an automatic IPv6 link-local address. The adjacency still came up in 0.63 seconds. Cisco's own IOS XR guide makes the same point: RFC 1195 "states that IP addresses are not required on each interface". OSPF can't go that far. It runs on top of IP, so IP has to be up on the link before the first hello: OSPFv2 can borrow an address (unnumbered) and OSPFv3 uses the link-local, but neither can do without IP. IS-IS can.</p>
+<p>That's <b>reason one</b>: no IP on the links. Our core has six links and not one link subnet. A new neighbour is a bundle plus an IS-IS interface block, with nothing to address: the bundle borrows Loopback0 (<code>ipv4 unnumbered</code>) and IPv6 makes its own link-local. More capacity on an existing link is one member line, and IS-IS never notices (section 6).</p>
+<p><b>Reason two</b> is the beautiful one: <b>TLVs</b>. Everything after the short header of an IS-IS packet is a list of Type-Length-Value records. ISO 10589 sets the rule that makes this work, and RFC 1195 restates it: a router that doesn't recognise a TLV ignores it and passes it on unchanged. So IS-IS has never needed a new protocol version or a flag day. That's the opposite of OSPF: IPv6 needed a whole new protocol, OSPFv3, and new kinds of data needed new LSA types (opaque LSAs, RFC 5250; extended LSAs for OSPFv3, RFC 8362). In IS-IS, almost every feature of the last 35 years arrived as a new TLV inside the same packets:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-01.png" alt="Each row is a new TLV or sub-TLV, not a new protocol" loading="lazy"><figcaption>Each row is a new TLV or sub-TLV, not a new protocol. The header and the four packet types are the same ones from ISO 10589. Years are those of the current RFCs; several replace older ones. IS-IS did gain new packet types once, for flooding-scope LSPs (RFC 7356, 2014), but nothing in our core uses them.</figcaption></figure>
+<p>You can see it in our own capture. C2's LSP in frame 45 carries TLVs from 1990 (129, 132) next to TLVs from 2008 (22, 135, 222, 229, 232, 237) in one packet. When we turn on SRv6 in a later step, TLV 27 joins that same LSP and nothing else changes.</p>
+<p><b>It fits SRv6 naturally.</b> An SRv6 locator is just an IPv6 prefix, carried in one new TLV (27). There's no label distribution and no new packet type. RFC 9352 even asks routers to send the locators of algorithms 0 and 1 in the normal IPv6 prefix TLV (236 or 237) as well, so a router that has never heard of SRv6 still installs it and forwards the traffic. That's the "ignore what you don't know" rule working in SRv6's favour. OSPFv3 can carry SRv6 too (RFC 9513, 2023), but IS-IS got there first and is what Cisco's SRv6 design is built on.</p>
+<p>Two smaller bonuses fall out of the same design. IPv4 and IPv6 live in one protocol. And an IS-IS packet has no IP header, so no router will forward it: nobody off the link can inject a fake hello or LSP.</p>
+<p>The same <a href="https://xrdocs.io/design/blogs/latest-converged-sdn-transport-srv6">xrdocs design</a> notes that OSPFv3 is not widely deployed and lags behind IS-IS in features. It splits the network into separate IS-IS instances, one per domain, and its implementation guide configures them <code>is-type level-2-only</code>. Our lab does exactly that (section 6).</p>
+<h2 id="2-how-is-is-works-three-packet-types-four-steps">2. How IS-IS works: three packet types, four steps</h2>
+<p>IS-IS uses only three kinds of packet: hellos, LSPs and sequence-number packets (SNPs), which come in two flavours. Each has one job, and all of them show up in our capture of BE12:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Packet</th><th>Job</th><th>In our capture</th></tr></thead><tbody>
+<tr><td data-l="Packet"><b>Hello</b> (IIH)</td><td data-l="Job">Find the neighbour on a link, agree it works both ways, then keep saying "I'm still here".</td><td data-l="In our capture">51 hellos · frames 19–24 = handshake</td></tr>
+<tr><td data-l="Packet"><b>LSP</b> (link-state PDU)</td><td data-l="Job">Each router describes itself: its neighbours, its prefixes, its capabilities. It floods this to every router.</td><td data-l="In our capture">10 LSPs · frame 45 = C2's LSP</td></tr>
+<tr><td data-l="Packet"><b>CSNP</b> (complete sequence numbers)</td><td data-l="Job">"Here's the list of every LSP I hold, with version numbers." Sent when a link comes up, so both sides can spot what's missing.</td><td data-l="In our capture">2 CSNPs · frame 25</td></tr>
+<tr><td data-l="Packet"><b>PSNP</b> (partial sequence numbers)</td><td data-l="Job">"Got it" for an LSP on a point-to-point link, or "please send me this one".</td><td data-l="In our capture">8 PSNPs · frame 33</td></tr>
+</tbody></table></div>
+<p>Put together, it's four steps. <b>1.</b> Hellos form the adjacency. <b>2.</b> Each router floods its LSP. <b>3.</b> CSNPs and PSNPs make sure every router ends up with an identical copy of every LSP, the link-state database. <b>4.</b> Each router runs SPF (Dijkstra) on that database by itself and installs its routes. Nobody hands out routes. Every router computes its own from the same map.</p>
+<h2 id="3-the-header-8-bytes-that-every-packet-shares">3. The header: 8 bytes that every packet shares</h2>
+<p>Every IS-IS packet starts with the same 8-byte common header. After that comes a short header that depends on the packet type, then TLVs until the end. Here are the real header bytes from all four packet types in our capture:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Byte</th><th>Field</th><th>Hello (frame 19)</th><th>LSP (frame 45)</th><th>CSNP (frame 25)</th><th>PSNP (frame 33)</th></tr></thead><tbody>
+<tr><td data-l="Byte">1</td><td data-l="Field">Protocol discriminator</td><td data-l="Hello (frame 19)"><code>83</code></td><td data-l="LSP (frame 45)"><code>83</code></td><td data-l="CSNP (frame 25)"><code>83</code></td><td data-l="PSNP (frame 33)"><code>83</code></td></tr>
+<tr><td data-l="Byte">2</td><td data-l="Field">Header length (where the TLVs start)</td><td data-l="Hello (frame 19)"><code>14</code> = 20</td><td data-l="LSP (frame 45)"><code>1b</code> = 27</td><td data-l="CSNP (frame 25)"><code>21</code> = 33</td><td data-l="PSNP (frame 33)"><code>11</code> = 17</td></tr>
+<tr><td data-l="Byte">3</td><td data-l="Field">Version / protocol ID extension</td><td data-l="Hello (frame 19)"><code>01</code></td><td data-l="LSP (frame 45)"><code>01</code></td><td data-l="CSNP (frame 25)"><code>01</code></td><td data-l="PSNP (frame 33)"><code>01</code></td></tr>
+<tr><td data-l="Byte">4</td><td data-l="Field">ID length (<code>00</code> means the default 6 bytes)</td><td data-l="Hello (frame 19)"><code>00</code></td><td data-l="LSP (frame 45)"><code>00</code></td><td data-l="CSNP (frame 25)"><code>00</code></td><td data-l="PSNP (frame 33)"><code>00</code></td></tr>
+<tr><td data-l="Byte">5</td><td data-l="Field">PDU type</td><td data-l="Hello (frame 19)"><code>11</code> = 17, p2p hello</td><td data-l="LSP (frame 45)"><code>14</code> = 20, L2 LSP</td><td data-l="CSNP (frame 25)"><code>19</code> = 25, L2 CSNP</td><td data-l="PSNP (frame 33)"><code>1b</code> = 27, L2 PSNP</td></tr>
+<tr><td data-l="Byte">6</td><td data-l="Field">Version</td><td data-l="Hello (frame 19)"><code>01</code></td><td data-l="LSP (frame 45)"><code>01</code></td><td data-l="CSNP (frame 25)"><code>01</code></td><td data-l="PSNP (frame 33)"><code>01</code></td></tr>
+<tr><td data-l="Byte">7</td><td data-l="Field">Reserved</td><td data-l="Hello (frame 19)"><code>00</code></td><td data-l="LSP (frame 45)"><code>00</code></td><td data-l="CSNP (frame 25)"><code>00</code></td><td data-l="PSNP (frame 33)"><code>00</code></td></tr>
+<tr><td data-l="Byte">8</td><td data-l="Field">Maximum area addresses (<code>00</code> means 3)</td><td data-l="Hello (frame 19)"><code>00</code></td><td data-l="LSP (frame 45)"><code>00</code></td><td data-l="CSNP (frame 25)"><code>00</code></td><td data-l="PSNP (frame 33)"><code>00</code></td></tr>
+</tbody></table></div>
+<p><i>Bytes copied from the pcap, starting right after the 3-byte LLC header (<code>fe fe 03</code>).</i></p>
+<div class="why"><b>Your turn</b><p><b>A router receives an IS-IS packet. Which byte tells it whether this is a hello, an LSP, a CSNP or a PSNP, and at which level?</b> <i>Hint: compare the four columns above and find the byte that changes.</i></p></div>
+<div class="chk"><b>The answer</b><p>Byte 5, the PDU type. The level is built into the number: 17 is a point-to-point hello (the level is in its circuit-type field), 20 is a level-2 LSP, 25 a level-2 CSNP, 27 a level-2 PSNP. Level 1 would use 18, 24 and 26. Byte 2 (header length) then says where the TLVs start: 20, 27, 33 or 17.</p></div>
+<h2 id="4-tlvs-where-everything-actually-lives">4. TLVs: where everything actually lives</h2>
+<p>After the header, an IS-IS packet is just a list of TLVs: one byte of <b>type</b>, one byte of <b>length</b>, then that many bytes of <b>value</b>. Here is the one behind section 8, straight from frame 19:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-03.png" alt="TLV 132 in frame 19" loading="lazy"><figcaption>TLV 132 in frame 19. Two bytes of overhead, then the value. A length byte means one TLV can hold at most 255 bytes, which is exactly what the first five padding TLVs in each of our hellos use.</figcaption></figure>
+<p>The rule that makes IS-IS last is ISO 10589's, restated in RFC 1195: any TLV a router doesn't recognise is ignored and passed on unchanged. So a new feature only needs a new TLV number. Old routers keep flooding it, and new routers use it. These are the main TLVs C2 sent us:</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>TLV</th><th>Name</th><th>In</th><th>What C2 told us</th></tr></thead><tbody>
+<tr><td data-l="TLV">1</td><td data-l="Name">Area addresses</td><td data-l="In">hello, LSP</td><td data-l="What C2 told us">Area 49.0000</td></tr>
+<tr><td data-l="TLV">8</td><td data-l="Name">Padding</td><td data-l="In">hello</td><td data-l="What C2 told us">Fills the hello to 1497 bytes, so an MTU mismatch shows up at once</td></tr>
+<tr><td data-l="TLV">14</td><td data-l="Name">LSP buffer size</td><td data-l="In">LSP</td><td data-l="What C2 told us">1492: the largest LSP C2 will build</td></tr>
+<tr><td data-l="TLV">22 / 222</td><td data-l="Name">Extended IS reachability (IPv4 / IPv6 topology)</td><td data-l="In">LSP</td><td data-l="What C2 told us">C2's neighbours and wide metrics, one list per topology</td></tr>
+<tr><td data-l="TLV">129</td><td data-l="Name">Protocols supported</td><td data-l="In">hello, LSP</td><td data-l="What C2 told us"><code>cc</code> IPv4 and <code>8e</code> IPv6</td></tr>
+<tr><td data-l="TLV">132 / 232</td><td data-l="Name">IP / IPv6 interface address</td><td data-l="In">hello, LSP</td><td data-l="What C2 told us">10.1.0.2 and fe80::224:f9ff:fe4c:44ba in the hello (the next hops); fccc:0:2::1 in the LSP</td></tr>
+<tr><td data-l="TLV">135 / 237</td><td data-l="Name">Extended IP reachability (IPv4 / MT IPv6)</td><td data-l="In">LSP</td><td data-l="What C2 told us">C2's prefixes, including its loopbacks</td></tr>
+<tr><td data-l="TLV">137</td><td data-l="Name">Dynamic hostname</td><td data-l="In">LSP</td><td data-l="What C2 told us">"C2", which is why <code>show</code> commands print names instead of system IDs</td></tr>
+<tr><td data-l="TLV">211</td><td data-l="Name">Restart</td><td data-l="In">hello</td><td data-l="What C2 told us">Graceful restart, flags 0 (not restarting)</td></tr>
+<tr><td data-l="TLV">229</td><td data-l="Name">Multi-topology</td><td data-l="In">hello, LSP</td><td data-l="What C2 told us">Topologies 0 (IPv4) and 2 (IPv6)</td></tr>
+<tr><td data-l="TLV">240</td><td data-l="Name">Point-to-point 3-way adjacency</td><td data-l="In">hello</td><td data-l="What C2 told us">Down / Init / Up, and the neighbour it hears</td></tr>
+</tbody></table></div>
+<h2 id="5-level-1-level-2-and-level-1-2">5. Level 1, level 2 and level 1-2</h2>
+<p>IS-IS splits a network in two layers. <b>Level 1</b> is routing inside one area. <b>Level 2</b> is the backbone that joins the areas. A router can do one or both. Here is a made-up network (not our lab) with all three kinds:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-04.png" alt="R2 and R4 sit in both levels" loading="lazy"><figcaption>R2 and R4 sit in both levels. They keep two databases and set the ATT (attached) bit in their level-1 LSPs, so R1 and R5 can use them as their way out of the area.</figcaption></figure>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Type</th><th>Adjacency needs the same area?</th><th>What it knows</th><th>How it reaches other areas</th></tr></thead><tbody>
+<tr><td data-l="Type">Level 1 (R1, R5)</td><td data-l="Adjacency needs the same area?">Yes</td><td data-l="What it knows">Only its own area</td><td data-l="How it reaches other areas">A default route to the nearest level 1-2 router that sets the ATT bit</td></tr>
+<tr><td data-l="Type">Level 1-2 (R2, R4)</td><td data-l="Adjacency needs the same area?">Yes for level 1, no for level 2</td><td data-l="What it knows">Its area (level-1 database) and the backbone (level-2 database)</td><td data-l="How it reaches other areas">Through the level-2 backbone. It can also leak level-2 routes down into level 1 (RFC 5302 up/down bit)</td></tr>
+<tr><td data-l="Type">Level 2 only (R3)</td><td data-l="Adjacency needs the same area?">No</td><td data-l="What it knows">The whole backbone</td><td data-l="How it reaches other areas">It is the backbone. All level-2 routers must form one connected backbone (RFC 1195)</td></tr>
+</tbody></table></div>
+<p>On IOS XR, every IS-IS instance is level 1-2 unless you say otherwise. It tries to bring up both a level-1 and a level-2 adjacency on every link. With neighbours in the same area that means two sets of hellos, two databases and two SPF runs.</p>
+<h2 id="6-our-lab-level-2-only-and-how-it-s-configured">6. Our lab: level 2 only, and how it's configured</h2>
+<p>Our site has three domains: the core and two access domains. We don't build them as levels of one IS-IS. Each domain is its own IS-IS instance (<code>core</code>, <code>access-1</code>, <code>access-2</code>), and every instance is level-2-only. C1 to C4 will run two instances each, which makes them the borders. <b>This post covers only the core domain:</b> the <code>core</code> instance on C1 to C4. The access domains get their own post.</p>
+<div class="why"><b>The question</b><p><b>Three instances, plus redistribution between them, sounds like a lot of work. Couldn't C1 to C4 just be level 1-2 borders in one IS-IS?</b> <i>Hint: count the levels IS-IS has, and the level-1 databases one instance can keep.</i></p></div>
+<p>They could. One instance with level 1-2 borders is a valid SRv6 design, and it has real advantages. The border summarises level 1 into level 2 on its own (<code>summary-prefix</code>), UPA still works, and the up/down bit prevents loops with no policy at all. For two tiers and one area per border, it's the simpler choice.</p>
+<p>The limits show up as the network grows in shape, not just in size:</p>
+<ul><li><b>IS-IS has only two levels.</b> Access, then aggregation, then core, with a summary at every tier, can't be built in one instance.</li><li><b>One instance keeps one level-1 database.</b> An aggregation router that borders three rings can't be a separate level 1-2 border for each one. Give it three area addresses and the rings merge into one area (RFC 1195 describes merging areas exactly that way).</li><li><b>The backbone grows.</b> In one instance, every border sits in the same level-2 backbone. Cisco's CST recommends no more than 2000 routers in a single IGP domain.</li></ul>
+<p>Instances aren't free either. Every boundary needs redistribution policy: summaries for each domain and each algorithm, tags, and UPA leaking. Where two domains meet over several links, that policy must keep routes from looping back (CST warns about exactly this).</p>
+<p>Two things work the same either way. With summaries at the borders, churn inside a domain stays inside it. And with UPA, losing a PE is deliberately announced to the other domains so they converge faster.</p>
+<p><b>So it isn't about size.</b> Use level 1-2 when two levels and one area per border are enough. Use instances when you need more tiers, a border shared by several domains, or stronger separation. Our lab is small, but it follows Cisco's CST, which is built for the second case.</p>
+<p>The capture backs it up. Every one of the 71 IS-IS packets on BE12 is level 2: 51 hellos with circuit type 2, 10 level-2 LSPs (type 20), 2 level-2 CSNPs (type 25) and 8 level-2 PSNPs (type 27). There isn't a single level-1 type (15, 18, 24 or 26). The other 48 frames in the file are LACP, ARP and IPv6 neighbour discovery (plus two MLD reports).</p>
+<div class="why"><b>The question</b><p><b>Using a Bundle-Ether when there's only one port in it sounds pointless. So why is every core link a one-member bundle?</b> <i>Hint: think about what happens to the routing config the day the link needs more capacity, or a port fails.</i></p></div>
+<p>It isn't pointless. A one-member bundle is still a real bundle, and the routing never has to change when the physical links do. Everything Layer 3 lives on the bundle: the unnumbered IPv4, the IPv6 link-local and IS-IS. The physical port carries one line, <code>bundle id 12 mode active</code>.</p>
+<ul><li><b>More capacity</b> is one more member port. Addressing, IS-IS config and metric (10) stay the same, and the adjacency doesn't flap.</li><li><b>A failed or moved port</b> means changing a member, not the routing config.</li><li><b>LACP</b> checks that the right two ports really face each other before the bundle comes up.</li></ul>
+<p>It's a trade-off, not a free lunch. A single multicast flow only ever uses one member. Cisco's Converged SDN Transport design prefers separate L3 links over bundles where PTP timing runs, because members can take uneven paths. Our core runs neither, so the bundle wins.</p>
+<p>Here is all of C1's configuration for this step: the loopback, the physical port, the bundle on top of it, and the IS-IS instance. Every line is there for a reason:</p>
+<pre>interface Loopback0
+ description core loopback, IS-IS core (step 1.2)
+ ipv4 address 10.1.0.1 255.255.255.255  (1)
+ ipv6 address fccc:0:1::1/128      (2)
+!
+interface TenGigE0/0/0/0
+ description to C2 Te0/0/0/0 | BE12 member
+ bundle id 12 mode active          (3)
+!
+interface Bundle-Ether12
+ description to C2 BE12 | core
+ ipv4 point-to-point               (4)
+ ipv4 unnumbered Loopback0         (4)
+ ipv6 enable                       (5)
+!
+router isis core                   (6)
+ is-type level-2-only              (7)
+ net 49.0000.0100.0100.0001.00     (8)
+ log adjacency changes             (9)
+ address-family ipv4 unicast
+  metric-style wide                (10)
+ address-family ipv6 unicast       (11)
+  metric-style wide
+ interface Loopback0
+  passive                          (12)
+  address-family ipv4 unicast
+  address-family ipv6 unicast
+ interface Bundle-Ether12
+  point-to-point                   (13)
+  address-family ipv4 unicast
+  address-family ipv6 unicast
+ (BE13 on Te0/0/0/2 and BE14 on Te0/0/0/1 are the same as BE12)</pre>
+<div class="scroll"><table class="stack">
+<thead><tr><th>#</th><th>What it does</th><th>Why we configure it this way, and the benefit</th><th>Proof</th></tr></thead><tbody>
+<tr><td data-l="#">(1)</td><td data-l="What it does">Loopback0 holds C1's one IPv4 address, a /32.</td><td data-l="Why we configure it this way, and the benefit">Every core bundle borrows it (4), and the system ID is built from it (8). One address identifies the router everywhere.</td><td data-l="Proof">TLV 132 = 10.1.0.2 in C2's hello (section 8)</td></tr>
+<tr><td data-l="#">(2)</td><td data-l="What it does">The IPv6 loopback, a /128 taken from C1's block in our SRv6 addressing plan.</td><td data-l="Why we configure it this way, and the benefit">One IPv6 address per router, reachable everywhere through IS-IS. It's the prefix the other routers install, as in <code>fccc:0:2::1/128</code> for C2.</td><td data-l="Proof">C1's routing table (section 8)</td></tr>
+<tr><td data-l="#">(3)</td><td data-l="What it does">The physical port joins bundle 12, with LACP (<code>mode active</code>). That's its only line of real configuration.</td><td data-l="Why we configure it this way, and the benefit">The port carries no Layer 3. Swap or add a port later and nothing above the bundle changes.</td><td data-l="Proof">LACP frames in the capture (section 6)</td></tr>
+<tr><td data-l="#">(4)</td><td data-l="What it does">The bundle gets no IPv4 subnet. It borrows Loopback0's address. XR allows unnumbered only on point-to-point interfaces, and <code>ipv4 point-to-point</code> declares the Ethernet bundle as one.</td><td data-l="Why we configure it this way, and the benefit">No link subnets to plan or waste. The router is known by one address, its loopback.</td><td data-l="Proof">Section 8: TLV 132 = 10.1.0.2</td></tr>
+<tr><td data-l="#">(5)</td><td data-l="What it does">IPv6 on, with an automatic link-local address only.</td><td data-l="Why we configure it this way, and the benefit">IPv6 next hops without any global address on the link.</td><td data-l="Proof">Section 8: TLV 232, EUI-64 from the MAC</td></tr>
+<tr><td data-l="#">(6)</td><td data-l="What it does">The instance is named after its domain (lower case, per our naming rule).</td><td data-l="Why we configure it this way, and the benefit">One instance per domain gives the borders a place to summarise and filter later.</td><td data-l="Proof">Section 6</td></tr>
+<tr><td data-l="#">(7)</td><td data-l="What it does">Level 2 adjacencies only.</td><td data-l="Why we configure it this way, and the benefit">One hello, one database and one SPF instead of two of each.</td><td data-l="Proof">Circuit type 2 in every hello; only level-2 PDU types</td></tr>
+<tr><td data-l="#">(8)</td><td data-l="What it does">NET = area 49.0000 + system ID 0100.0100.0001 + 00. Area 49 is the private range. The system ID is Loopback0 10.1.0.1 with each octet padded to 3 digits.</td><td data-l="Why we configure it this way, and the benefit">Read the system ID and you know the router's loopback. The area matches the domain digits in our SRv6 locators.</td><td data-l="Proof">System ID 0100.0100.0002 in frame 19; Section 10</td></tr>
+<tr><td data-l="#">(9)</td><td data-l="What it does">Logs every adjacency up and down.</td><td data-l="Why we configure it this way, and the benefit">When we broke BE12, the log showed it at once.</td><td data-l="Proof">Section 7</td></tr>
+<tr><td data-l="#">(10)</td><td data-l="What it does">Wide metrics: TLVs 22 and 135 instead of the old narrow TLVs, whose metric stops at 63.</td><td data-l="Why we configure it this way, and the benefit">Metrics up to 16,777,214, and the sub-TLVs that SR, flex-algo and TE need only exist in the wide TLVs.</td><td data-l="Proof">TLVs 22 and 135 in frame 45</td></tr>
+<tr><td data-l="#">(11)</td><td data-l="What it does">IPv6 on. XR runs IPv6 as its own topology by default (multi-topology), with no extra command.</td><td data-l="Why we configure it this way, and the benefit">IPv6 has its own SPF, so an IPv4-only link can never black-hole IPv6.</td><td data-l="Proof">TLV 229 = topologies 0 and 2; TLVs 222 and 237</td></tr>
+<tr><td data-l="#">(12)</td><td data-l="What it does">Advertises Loopback0's prefixes but sends no hellos on it.</td><td data-l="Why we configure it this way, and the benefit">The loopback is reachable everywhere: the unnumbered next hop now, the BGP endpoint later.</td><td data-l="Proof">10.1.0.2/32 in C1's routing table</td></tr>
+<tr><td data-l="#">(13)</td><td data-l="What it does">Point-to-point hellos (type 17) on an Ethernet bundle.</td><td data-l="Why we configure it this way, and the benefit">No DIS election and no pseudonode, and a 3-way handshake instead.</td><td data-l="Proof">Section 9: PDU type 17, TLV 240</td></tr>
+</tbody></table></div>
+<p>That's C1 with every line explained. Here is the same step on all four routers, exactly as they run it:</p>
+<h3 id="c1">C1</h3>
+<pre>interface Loopback0
+ description core loopback, IS-IS core (step 1.2)
+ ipv4 address 10.1.0.1 255.255.255.255
+ ipv6 address fccc:0:1::1/128
+!
+interface TenGigE0/0/0/0
+ description to C2 Te0/0/0/0 | BE12 member
+ bundle id 12 mode active
+!
+interface TenGigE0/0/0/1
+ description to C4 Te0/0/0/1 | BE14 member
+ bundle id 14 mode active
+!
+interface TenGigE0/0/0/2
+ description to C3 Te0/0/0/2 | BE13 member
+ bundle id 13 mode active
+!
+interface Bundle-Ether12
+ description to C2 BE12 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether13
+ description to C3 BE13 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether14
+ description to C4 BE14 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+router isis core
+ is-type level-2-only
+ net 49.0000.0100.0100.0001.00
+ log adjacency changes
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ address-family ipv6 unicast
+  metric-style wide
+ !
+ interface Bundle-Ether12
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether13
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether14
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !</pre>
+<h3 id="c2">C2</h3>
+<pre>interface Loopback0
+ description core loopback, IS-IS core (step 1.2)
+ ipv4 address 10.1.0.2 255.255.255.255
+ ipv6 address fccc:0:2::1/128
+!
+interface TenGigE0/0/0/0
+ description to C1 Te0/0/0/0 | BE12 member
+ bundle id 12 mode active
+!
+interface TenGigE0/0/0/1
+ description to C3 Te0/0/0/1 | BE23 member
+ bundle id 23 mode active
+!
+interface TenGigE0/0/0/2
+ description to C4 Te0/0/0/2 | BE24 member
+ bundle id 24 mode active
+!
+interface Bundle-Ether12
+ description to C1 BE12 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether23
+ description to C3 BE23 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether24
+ description to C4 BE24 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+router isis core
+ is-type level-2-only
+ net 49.0000.0100.0100.0002.00
+ log adjacency changes
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ address-family ipv6 unicast
+  metric-style wide
+ !
+ interface Bundle-Ether12
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether23
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether24
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !</pre>
+<h3 id="c3">C3</h3>
+<pre>interface Loopback0
+ description core loopback, IS-IS core (step 1.2)
+ ipv4 address 10.1.0.3 255.255.255.255
+ ipv6 address fccc:0:3::1/128
+!
+interface TenGigE0/0/0/0
+ description to C4 Te0/0/0/0 | BE34 member
+ bundle id 34 mode active
+!
+interface TenGigE0/0/0/1
+ description to C2 Te0/0/0/1 | BE23 member
+ bundle id 23 mode active
+!
+interface TenGigE0/0/0/2
+ description to C1 Te0/0/0/2 | BE13 member
+ bundle id 13 mode active
+!
+interface Bundle-Ether13
+ description to C1 BE13 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether23
+ description to C2 BE23 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether34
+ description to C4 BE34 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+router isis core
+ is-type level-2-only
+ net 49.0000.0100.0100.0003.00
+ log adjacency changes
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ address-family ipv6 unicast
+  metric-style wide
+ !
+ interface Bundle-Ether13
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether23
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether34
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !</pre>
+<h3 id="c4">C4</h3>
+<pre>interface Loopback0
+ description core loopback, IS-IS core (step 1.2)
+ ipv4 address 10.1.0.4 255.255.255.255
+ ipv6 address fccc:0:4::1/128
+!
+interface TenGigE0/0/0/0
+ description to C3 Te0/0/0/0 | BE34 member
+ bundle id 34 mode active
+!
+interface TenGigE0/0/0/1
+ description to C1 Te0/0/0/1 | BE14 member
+ bundle id 14 mode active
+!
+interface TenGigE0/0/0/2
+ description to C2 Te0/0/0/2 | BE24 member
+ bundle id 24 mode active
+!
+interface Bundle-Ether14
+ description to C1 BE14 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether24
+ description to C2 BE24 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+interface Bundle-Ether34
+ description to C3 BE34 | core
+ ipv4 point-to-point
+ ipv4 unnumbered Loopback0
+ ipv6 enable
+!
+router isis core
+ is-type level-2-only
+ net 49.0000.0100.0100.0004.00
+ log adjacency changes
+ address-family ipv4 unicast
+  metric-style wide
+ !
+ address-family ipv6 unicast
+  metric-style wide
+ !
+ interface Bundle-Ether14
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether24
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Bundle-Ether34
+  point-to-point
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !
+ interface Loopback0
+  passive
+  address-family ipv4 unicast
+  !
+  address-family ipv6 unicast
+  !
+ !</pre>
+<p><i>The complete step 1.2a configuration of all four core routers, taken from their running configs: Loopback0, the three core member ports, the three core bundles and the IS-IS instance. Only the loopback addresses, the bundle numbers and the system ID in the NET change from router to router.</i></p>
+<div class="why"><b>Where are TI-LFA, BFD and the rest?</b><p>Not in this post, on purpose. This post breaks down IS-IS itself, on the core only, and the configuration above is all of it. TI-LFA, BFD, flex-algo, the SRv6 locators and everything else this lab runs on top of IS-IS each get their own post, in the order we build them. The list is at the end.</p></div>
+<h2 id="7-we-broke-it-on-purpose">7. We broke it on purpose</h2>
+<p>A healthy IS-IS link is boring to capture: hellos each way every few seconds, and a periodic LSP refresh now and then. So with the capture running we did three things on purpose. We shut BE12 on C1 and brought it back 17 seconds later (23:38:14 to 23:38:31 in the router log). Then we set the overload bit on C2 and cleared it five seconds after that. Afterwards everything was put back exactly as it was.</p>
+<p>Here is what that looked like on BE12, in four moments:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-05.png" alt="Times are seconds from the first frame of the capture, at the first packet of" loading="lazy"><figcaption>Times are seconds from the first frame of the capture, at the first packet of each moment. Between these moments there are only keep-alive hellos, LACP and periodic LSP refreshes.</figcaption></figure>
+<h2 id="8-the-next-hop-nobody-configured">8. The next hop nobody configured</h2>
+<p>C1's route to C2's loopback says <code>via 10.1.0.2, Bundle-Ether12</code>. BE12 is unnumbered. It has no IPv4 subnet, so 10.1.0.2 isn't on any link.</p>
+<div class="why"><b>The question</b><p><b>BE12 has no IPv4 subnet. Where did C1 learn the next hop 10.1.0.2?</b> <i>Hint: IS-IS isn't an IP protocol, so it can't have learned it from IP.</i></p></div>
+<p><b>Let's look at what we see on the wire.</b></p>
+<p>Here's C2's hello, frame 19 of the capture, with the two lines that matter highlighted:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-06.png" alt="Frame 19, C2&#x27;s point-to-point hello" loading="lazy"><figcaption>Frame 19, C2's point-to-point hello.</figcaption></figure>
+<p>There it is. <b>TLV 132</b> (IP interface address) carries 10.1.0.2. An unnumbered interface borrows Loopback0, so C2 advertises its loopback here, and C1 copies it straight into its routing table. For IPv6 it's <b>TLV 232</b>, which carries C2's link-local address. On a point-to-point link there's only one router at the far end, so "out of BE12, towards 10.1.0.2" can never be ambiguous.</p>
+<pre><b>$ C1#show route isis</b>
+i L2 10.1.0.2/32 [115/10] via 10.1.0.2, Bundle-Ether12
+<b>$ C1#show route ipv6 isis</b>
+i L2 fccc:0:2::1/128 [115/10] via fe80::224:f9ff:fe4c:44ba, Bundle-Ether12</pre>
+<p>The link-local address isn't random. It's the standard recipe from <a href="https://www.rfc-editor.org/rfc/rfc2464#section-4">RFC 2464 (sections 4 and 5)</a> and the "modified EUI-64" format of <a href="https://www.rfc-editor.org/rfc/rfc4291#appendix-A">RFC 4291, Appendix A</a>, and you can check it against the frame. C2 sent it from <code>00:24:f9:4c:44:ba</code>. Insert <code>ff:fe</code> in the middle and flip the universal/local bit in the first byte (00 becomes 02), and you get <code>fe80::224:f9ff:fe4c:44ba</code>.</p>
+<h2 id="9-why-point-to-point">9. Why point-to-point?</h2>
+<p>Every core bundle has <code>point-to-point</code> under its IS-IS interface. Leave it out and the bundle still works, so why bother?</p>
+<div class="why"><b>The question</b><p><b>What would IS-IS do on these Ethernet bundles if we hadn't used <code>point-to-point</code>?</b> <i>Hint: by default IS-IS treats Ethernet as a LAN, a segment where many routers could sit.</i></p></div>
+<p><b>Let's go back to the wire.</b></p>
+<p>On a LAN, IS-IS would elect a designated IS (DIS), and the DIS would flood an extra pseudonode LSP for the segment. With only two routers on a link, that's pure overhead. The hello itself shows which kind of link IS-IS thinks it's on:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-07.png" alt="The same frame 19, this time the header" loading="lazy"><figcaption>The same frame 19, this time the header. Where this hello has a single circuit ID, a LAN hello (type 15 or 16) has a priority and a LAN ID.</figcaption></figure>
+<p>Without an election, how does a router know the link works in <i>both</i> directions? That's what TLV 240 is for. A router goes Up only when it sees its own system ID inside the neighbour's hello, which proves its own hellos are getting through. Here are the four hellos that brought BE12 back:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-08.png" alt="TLV 240 states on the wire: 2 = Down, 1 = Initializing, 0 = Up (RFC 5303, 2008," loading="lazy"><figcaption>TLV 240 states on the wire: 2 = Down, 1 = Initializing, 0 = Up (RFC 5303, 2008, which replaced RFC 3373 from 2002). Before the three-way handshake, a single hello was enough on a point-to-point link, so a link that worked in only one direction could come up and drop traffic.</figcaption></figure>
+<p>One surprise. In frame 19, C2 reports Down and names nobody. In frame 20, C1 answers Initializing and names C2. Frame 23 shows that C2 received it, because C2 now names C1, and frame 20 is the only hello C1 sent after the bounce. The state table in <a href="https://www.rfc-editor.org/rfc/rfc5303#section-3.2">RFC 5303, section 3.2</a> says a router in Down that receives Initializing goes straight to Up. C2 reported Initializing instead. C1 reported Up in frame 24, 0.63 seconds after frame 19. C2 was Up 4 ms later: frame 25 is C2's first CSNP, and a router only starts the database sync on an adjacency that is Up. Its next hello, frame 41, says Up too. The extra step cost almost nothing, but it's a good reminder that a capture shows what an implementation actually does, which isn't always the shortest path the RFC allows. One limit: this capture was taken on C1's side, so it shows when each hello was sent, not when C2 processed it.</p>
+<h2 id="10-does-the-area-matter">10. Does the area matter?</h2>
+<p>Our design gives each IS-IS instance its own area: 49.0000 for the core, 49.0001 and 49.0002 for the two access domains. Could the area ever block an adjacency?</p>
+<div class="why"><b>The question</b><p><b>Would two level-2 routers with different areas still form an adjacency?</b> <i>Hint: level 1 stays inside an area. Level 2 is what joins areas together.</i></p></div>
+<p><b>Back to the wire.</b></p>
+<p>Yes, they would. <a href="https://www.rfc-editor.org/rfc/rfc1195#section-1.2">RFC 1195, section 1.2</a> says a level-1 router refuses a neighbour whose area addresses don't overlap its own, while a level-2 router accepts another level-2 router regardless of area. Level 2 is the backbone between areas, so it has to. The area still travels in every hello, though:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-09.png" alt="Frame 19 again" loading="lazy"><figcaption>Frame 19 again. <code>03 49 00 00</code> is a length of 3 followed by area 49.0000.</figcaption></figure>
+<p>So does the area really not matter? For our routers, it doesn't. Every instance is <code>is-type level-2-only</code>, and a level-2 adjacency ignores the area. But that's because of our is-type, not because areas never matter. On IOS XR an instance is level-1-2 by default, and there the area decides what kind of adjacency you get. The same section of RFC 1195 says that when two routers' areas don't overlap, both treat the link as level-2 only and only level-2 LSPs cross it. With a shared area, they form level 1 as well. Give one end of a default link a different area and its level-1 adjacency goes away, while level 2 stays up.</p>
+<p>To be honest about what this capture proves: both ends of BE12 are in 49.0000, so it shows <i>where</i> the area travels, not the rule itself. Proving the rule takes two level-2 routers in different areas, which would make a good break-fix exercise later. In our level-2-only lab, the area is a label for the domain, and we chose it to match the domain digits in our SRv6 locators (core 00, access 01 and 02).</p>
+<h2 id="11-the-router-that-says-not-through-me">11. The router that says "not through me"</h2>
+<p>IS-IS has a way for a router to tell everyone else "don't route through me": the overload bit (OL). One bit, and every other router changes how it treats the sender.</p>
+<div class="why"><b>The question</b><p><b>Where does the overload bit live, and what do the other routers do with it?</b> <i>Hint: every router has to see it before running SPF, without reading a single TLV.</i></p></div>
+<p><b>Back to the wire.</b></p>
+<p>It lives in the LSP header, so every router sees it before it reads a single TLV. The other routers then avoid the overloaded router as a <i>transit</i> router, but its own loopbacks stay reachable.</p>
+<p>That one bit is how you tell the network "use me as a destination, not as a path". It started as a distress signal: ISO 10589 sets it when a router runs out of memory for LSPs and its routes can't be trusted (<a href="https://www.rfc-editor.org/rfc/rfc3787#section-4">RFC 3787, section 4</a>). Operators soon put it to work. The IOS XR 7.11 routing guide lists four situations:</p>
+<ul><li><b>A router in trouble.</b> A serious but non-fatal error, such as limited memory. That's the original ISO meaning.</li><li><b>A router booting.</b> IS-IS converges quickly, but BGP can take much longer to learn every VPN and Internet route. Without the bit, the other routers send transit traffic through a router that can't route it yet, and it's dropped. <a href="https://www.rfc-editor.org/rfc/rfc3277">RFC 3277</a> calls this a transient blackhole. The fix is <code>set-overload-bit on-startup</code>, either for a fixed time or until BGP converges (<code>wait-for-bgp</code>). Cisco's own reference designs do exactly that: the CST implementation guide uses <code>on-startup 120</code> and <code>360</code>, and the Peering Fabric design uses <code>on-startup wait-for-bgp</code>.</li><li><b>A new router on trial.</b> Bring it into the network with the bit set, check it, then clear the bit and let traffic in.</li><li><b>A router going away.</b> Set the bit before maintenance and traffic moves off the router gracefully, before you touch it, instead of being lost when the box reloads.</li></ul>
+<p>That's the real reason to know where it lives. To catch the bit on the wire, we set it on C2 by hand. Here are the two LSPs C2 sent, set and then cleared:</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-10a.png" alt="Frame 45, overload set" loading="lazy"><figcaption>There are two overload bits. RFC 5120 says the bits in the LSP header only reflect the default topology (MT 0, our IPv4). Multi-topology IS-IS (RFC 5120) adds one for each extra topology in TLV 229, so IPv6 SPF avoids C2 too. (Frame 45: overload set.)</figcaption></figure>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-10b.png" alt="Frame 48, overload cleared" loading="lazy"><figcaption>Frame 48: overload cleared.</figcaption></figure>
+<p>Setting the bit is a change, so C2 flooded a whole new LSP with a higher sequence number (0x0a), and C1 acknowledged it with a PSNP. Clearing it produced 0x0b and another acknowledgement. In our square the bit changed no routes, because C1 reaches C4 directly over BE14 anyway. It matters when the overloaded router is on the shortest path, which is exactly the boot and maintenance cases above. And if it's the <i>only</i> path, the bit cuts off whatever sits behind it: other routers won't transit it at all, and only the prefixes it advertises itself stay reachable (RFC 3787, section 4). So set it with care on a router with no redundant neighbour.</p>
+<h2 id="12-two-things-i-didn-t-ask-about">12. Two things I didn't ask about</h2>
+<p><b>Every hello is exactly 1497 bytes.</b> IS-IS has no EtherType. It rides on plain 802.3 behind a 3-byte LLC header (<code>fe fe 03</code>), which leaves 1497 of the 1500 bytes. XR pads every hello to that size with TLV 8. If one end had a smaller MTU, the adjacency would fail straight away, instead of the first big LSP getting lost an hour later. The padding even absorbs changes: when TLV 240 grew by 10 bytes (frame 24 names C2, frame 19 named nobody), the last padding TLV shrank by exactly 10.</p>
+<figure class="shot"><img src="img/isis-underlay-for-srv6/fig-11.png" alt="Two hellos, byte for byte: 14 bytes of Ethernet, 3 of LLC, then 1497 of IS-IS" loading="lazy"><figcaption>Two hellos, byte for byte: 14 bytes of Ethernet, 3 of LLC, then 1497 of IS-IS. A TLV holds at most 255 bytes, so the padding takes six of them.</figcaption></figure>
+<p><b>C1 sent C2 its own LSP.</b> Right after the adjacency came up, C2 sent a CSNP (frame 25): a 16-byte header for every LSP in its database. It listed C2's own LSP at sequence 0x8. C1 already had 0x9, most likely flooded to it through C3 or C4 a moment earlier. So C1 sent C2 the newer copy of C2's own LSP (frame 26), and C2 acknowledged it (frame 33). Flooding doesn't care who owns an LSP. The newest copy wins everywhere, even back at its owner.</p>
+<h2 id="13-try-it-yourself">13. Try it yourself</h2>
+<p>All four answers came from one pcap. Here are four more questions it can answer.</p>
+<h3 id="the-hello-says-holding-time-30-where-is-the-hello-interval">The hello says holding time 30. Where is the hello interval?</h3>
+<p>It isn't sent. A hello only tells the receiver how long to wait before declaring the sender dead. The interval (10 s) and the multiplier (3) stay local, which is why the two ends of an IS-IS link can use different hello timers, unlike OSPF.</p>
+<h3 id="hellos-go-out-every-10-s-so-why-are-c1-s-hellos-7-6-to-9-9-s-apart">Hellos go out every 10 s, so why are C1's hellos 7.6 to 9.9 s apart?</h3>
+<p>IS-IS jitters its timers by up to 25 % (ISO 10589), so routers that booted together don't send in lock-step. C1's 22 hellos from frame 44 on average 8.5 s apart.</p>
+<h3 id="in-the-csnp-c2-s-own-lsp-has-1180-s-of-lifetime-left-what-does-that-tell-you">In the CSNP, C2's own LSP has 1180 s of lifetime left. What does that tell you?</h3>
+<p>C2 built that LSP about 20 s earlier (1200 − 1180), around when C1 shut BE12. Losing a neighbour changed C2's LSP, so C2 flooded a new one over its other links.</p>
+<h3 id="a-psnp-can-acknowledge-an-lsp-or-ask-for-one-how-do-you-tell-which">A PSNP can acknowledge an LSP or ask for one. How do you tell which?</h3>
+<p>Both are TLV 9 entries. If the sequence number matches what the other side just sent, it's an acknowledgement. If it lists an LSP the sender doesn't have, or an older copy, it's a request. Every PSNP in this capture is an acknowledgement.</p>
+<h2 id="14-coming-next">14. Coming next</h2>
+<p>This post stopped at the underlay on purpose. Everything below runs on top of it, and each gets its own post as we build it:</p>
+<ul><li><b>The access domains.</b> Instances <code>access-1</code> and <code>access-2</code> on the border routers, and what crosses between instances.</li><li><b>SRv6 and TI-LFA.</b> Locators in TLV 27, and how IS-IS computes a backup path before a link fails.</li><li><b>BFD.</b> Why IS-IS hellos alone are too slow to detect a failure, and how BFD fixes it.</li><li><b>Flex-algo.</b> The definition in sub-TLV 26 and paths that avoid links by colour or follow delay.</li><li><b>BGP-LS and SR-PCE.</b> How the IS-IS database leaves the IGP and reaches a controller.</li><li><b>L3VPN and BGP PIC.</b> The services this underlay exists to carry.</li></ul>
+<h2 id="sources">Sources</h2>
+<p>ISO/IEC 10589 (IS-IS PDU formats, level-1 area check, timer jitter); <a href="https://www.rfc-editor.org/rfc/rfc1195">RFC 1195</a> (IS-IS for IP: link-layer transport, TLV format and pass-through rule, levels and the ATT bit, TLVs 129/132); <a href="https://www.rfc-editor.org/rfc/rfc5302">RFC 5302</a> (route leaking, up/down bit); <a href="https://www.rfc-editor.org/rfc/rfc5303">RFC 5303</a> (TLV 240); <a href="https://www.rfc-editor.org/rfc/rfc5305">RFC 5305</a> (wide metrics, TLVs 22/135); <a href="https://www.rfc-editor.org/rfc/rfc5308">RFC 5308</a> (TLV 232); <a href="https://www.rfc-editor.org/rfc/rfc2464">RFC 2464</a> and <a href="https://www.rfc-editor.org/rfc/rfc4291">RFC 4291</a> (EUI-64 link-local); <a href="https://www.rfc-editor.org/rfc/rfc5120">RFC 5120</a> (multi-topology, TLVs 222/229/237, overload bits); <a href="https://www.rfc-editor.org/rfc/rfc9350">RFC 9350</a> (flex-algo); <a href="https://www.rfc-editor.org/rfc/rfc9352">RFC 9352</a> (IS-IS SRv6, TLV 27); <a href="https://www.rfc-editor.org/rfc/rfc8667">RFC 8667</a> (IS-IS SR-MPLS); <a href="https://www.rfc-editor.org/rfc/rfc7981">RFC 7981</a> (TLV 242); <a href="https://www.rfc-editor.org/rfc/rfc9513">RFC 9513</a> (OSPFv3 SRv6); <a href="https://www.rfc-editor.org/rfc/rfc7356">RFC 7356</a> (flooding-scope PDUs); <a href="https://www.rfc-editor.org/rfc/rfc5250">RFC 5250</a> and <a href="https://www.rfc-editor.org/rfc/rfc8362">RFC 8362</a> (OSPF opaque and extended LSAs). Cisco IOS XR 7.11 Routing and IP Addresses configuration guides (is-type defaults, ATT bit, multi-topology default, unnumbered); Cisco xrdocs <a href="https://xrdocs.io/design/blogs/latest-converged-sdn-transport-srv6">Converged SDN Transport SRv6 design</a> (IS-IS as the SRv6 underlay, multi-instance IS-IS, summaries, UPA). Config: <code>configs/site1/C1.step-1.2a.cfg</code>. Capture: <code>captures/step-1.2a/c1-eth1-bounce.pcap</code>, 9 Dec 2026, 23:38 UTC.</p>
+
+</div></main>
+</div>
+<script>
+{
+  const root=document.documentElement,btn=document.getElementById("theme-toggle");
+  const apply=t=>{root.setAttribute("data-theme",t);btn.textContent="Theme: "+t[0].toUpperCase()+t.slice(1)};
+  try{const s=localStorage.getItem("natlab-theme");if(s)apply(s)}catch(_){}
+  btn.addEventListener("click",()=>{const n=root.getAttribute("data-theme")==="dark"?"light":"dark";apply(n);try{localStorage.setItem("natlab-theme",n)}catch(_){}});
+  const links=[...document.querySelectorAll("nav.toc a")];
+  const secs=links.map(a=>document.getElementById(a.hash.slice(1))).filter(Boolean);
+  const spy=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.toggle("on",a.hash==="#"+e.target.id))}},{rootMargin:"-80px 0px -70% 0px"});
+  secs.forEach(s=>spy.observe(s));
+}
+</script>
+<script>document.querySelectorAll('.fig svg[data-ph]').forEach(svg => {
+  const fig = svg.closest('.fig'), ph = [...svg.querySelectorAll('g.ph')], lg = svg.querySelector('g.lg')
+  if (ph.length < 2) return
+  const [rh, gap] = svg.dataset.ph.split(',').map(Number), W = svg.viewBox.baseVal.width, full = svg.getAttribute('viewBox')
+  const bar = document.createElement('div'); bar.className = 'pstep'
+  bar.innerHTML = ph.map((g, i) => '<button type="button" data-i="' + i + '"' + (g.dataset.bad ? ' class="bad"' : '') + '><span class="n">' + (i + 1) + '</span>' + g.dataset.name.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</button>').join('') + '<button type="button" class="all" data-i="all">Show all</button>'
+  fig.prepend(bar)
+  const btns = [...bar.querySelectorAll('button')]
+  let cur = 0
+  const show = i => {
+    btns.forEach(b => b.classList.toggle('on', b.dataset.i === String(i)))
+    if (i === 'all') { fig.classList.remove('stepping'); svg.setAttribute('viewBox', full); ph.forEach(g => { g.style.display = ''; g.classList.remove('cur') }); lg.removeAttribute('transform'); return }
+    cur = i; fig.classList.add('stepping')
+    const oy = +ph[i].dataset.y
+    ph.forEach((g, j) => { g.style.display = j === i ? '' : 'none'; g.classList.toggle('cur', j === i) })
+    lg.setAttribute('transform', 'translate(0 ' + (oy + rh + gap + 22 - +lg.dataset.y) + ')')
+    svg.setAttribute('viewBox', '0 ' + oy + ' ' + W + ' ' + (rh + gap + 34))
+  }
+  bar.addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.i === 'all' ? 'all' : +b.dataset.i) })
+  fig.tabIndex = 0
+  fig.addEventListener('keydown', e => { if (!fig.classList.contains('stepping')) return
+    if (e.key === 'ArrowRight') { show(Math.min(ph.length - 1, cur + 1)); e.preventDefault() } else if (e.key === 'ArrowLeft') { show(Math.max(0, cur - 1)); e.preventDefault() } })
+  show(0)
+})</script>
+<script>{ // in-place zoom for screenshots and diagrams: the picture zooms inside its own frame on the page.
+  // Buttons − / + / reset, double-click (or double-tap) to zoom at a point, pinch (trackpad or touch) or Ctrl/⌘ + wheel,
+  // drag to pan while zoomed. A plain wheel still scrolls the page.
+  const boxes = []
+  for (const el of document.querySelectorAll('figure.shot img, .fig svg')) {
+    const box = document.createElement('div'); box.className = 'zi'
+    el.replaceWith(box); box.append(el)
+    const bar = document.createElement('div'); bar.className = 'zi-bar'
+    bar.innerHTML = '<button data-z="out" aria-label="Zoom out">−</button><span class="zi-pct">100%</span><button data-z="in" aria-label="Zoom in">+</button><button data-z="reset" aria-label="Reset zoom">⟲</button>'
+    box.append(bar)
+    const pct = bar.querySelector('.zi-pct')
+    let s = 1, x = 0, y = 0
+    const clamp = () => { const w = bw || box.clientWidth, h = bh || box.clientHeight; x = Math.min(0, Math.max(w - w * s, x)); y = Math.min(0, Math.max(h - h * s, y)) }
+    // zoom by changing the element's real size (not a CSS scale), so the browser redraws the picture at full resolution
+    let bw = 0, bh = 0
+    const draw = () => { if (s > 1 && !bw) { bw = box.clientWidth; bh = box.clientHeight; box.style.height = bh + 'px' }
+      clamp()
+      if (s === 1) { el.style.cssText = ''; box.style.height = ''; bw = bh = 0 }
+      else Object.assign(el.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: bw * s + 'px', height: 'auto', maxWidth: 'none' })
+      pct.textContent = Math.round(s * 100) + '%'; box.classList.toggle('zoomed', s > 1) }
+    const zoomAt = (k, cx, cy) => { const n = Math.min(Math.max(s * k, 1), 8); x = cx - (cx - x) * n / s; y = cy - (cy - y) * n / s; s = n; draw() }
+    const mid = () => [box.clientWidth / 2, box.clientHeight / 2]
+    const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+    bar.addEventListener('click', e => { const z = e.target.dataset.z; if (!z) return; e.stopPropagation()
+      if (z === 'reset') { s = 1; x = y = 0; draw() } else zoomAt(z === 'in' ? 1.5 : 1 / 1.5, ...mid()) })
+    box.addEventListener('dblclick', e => { if (e.target.closest('.zi-bar')) return; e.preventDefault(); if (s > 1.01) { s = 1; x = y = 0; draw() } else zoomAt(2.5, ...local(e)) })
+    box.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.01), ...local(e)) }, { passive: false })
+    const pts = new Map(); let last = null, tap = 0
+    box.addEventListener('pointerdown', e => { if (e.target.closest('.zi-bar')) return
+      if (e.pointerType === 'touch') { const t = Date.now(); if (t - tap < 300 && pts.size === 0) { if (s > 1.01) { s = 1; x = y = 0; draw() } else zoomAt(2.5, ...local(e)); tap = 0; return } tap = t }
+      if (s === 1 && e.pointerType !== 'touch') return
+      box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]) })
+    box.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY])
+      if (pts.size === 1 && s > 1) { x += e.clientX - p[0]; y += e.clientY - p[1]; draw() }
+      else if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = box.getBoundingClientRect()
+        if (last) zoomAt(d / last, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); last = d } })
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) last = null }
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up)
+    boxes.push(() => { if (s > 1) { const k = s; s = 1; x = y = 0; draw(); zoomAt(k, ...mid()) } })
+  }
+  addEventListener('resize', () => boxes.forEach(f => f()))
+}
+</script>
+</body>
+</html>

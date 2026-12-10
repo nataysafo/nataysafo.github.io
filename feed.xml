@@ -6,7 +6,15 @@
   <atom:link href="https://nataysafo.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <description>Lab-tested guides to data center, WAN and security networks.</description>
   <language>en</language>
-  <lastBuildDate>Mon, 07 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <lastBuildDate>Thu, 10 Dec 2026 12:00:00 GMT</lastBuildDate>
+  <item>
+    <title>IS-IS, the underlay for SRv6</title>
+    <link>https://nataysafo.github.io/posts/isis-underlay-for-srv6.html</link>
+    <guid isPermaLink="true">https://nataysafo.github.io/posts/isis-underlay-for-srv6.html</guid>
+    <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+    <category>IS-IS</category>
+    <description>Every SRv6 path is built on top of an underlay, the IGP that floods the loopbacks and SRv6 locators to every router. In Cisco's SRv6 reference design, that underlay is IS-IS. This post shows why, straight from the packets of our own SRv6 core: no IP addresses on the links, and TLVs that let one protocol grow from IPv4 in 1990 to SRv6 today.</description>
+  </item>
   <item>
     <title>Every NAT on a Palo Alto pair: virtual routers, two ISPs and failover, built and broken</title>
     <link>https://nataysafo.github.io/posts/paloalto-nat-every-type.html</link>
