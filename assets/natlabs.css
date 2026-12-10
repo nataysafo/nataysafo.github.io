@@ -831,10 +831,6 @@ html:not([data-theme=light]) .page .fig svg [stroke="#005073"]{stroke:#38bdf8!im
   background:transparent;border:1px solid var(--nl-line2);border-radius:999px;padding:0 15px;cursor:pointer}
 .nl-pcap .ptools button:hover{border-color:var(--nl-acc-line);color:var(--nl-ink)}
 .nl-pcap .ptools button.on{background:var(--nl-acc);border-color:var(--nl-acc);color:var(--nl-on-acc)}
-.nl-pcap .ptools .psp{flex:1}
-.nl-pcap .ptools a{display:inline-flex;align-items:center;height:32px;padding:0;
-  font-size:12.5px;color:var(--nl-acc);text-decoration:none;white-space:nowrap}
-.nl-pcap .ptools a:hover{text-decoration:underline}
 .nl-pcap .plist{max-height:calc(32px + var(--row) * 15);overflow:auto;font-size:13px;
   scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.4) transparent}
 .nl-pcap .plist::-webkit-scrollbar{width:8px;height:8px}
@@ -900,8 +896,6 @@ html:not([data-theme=light]) .page .fig svg [stroke="#005073"]{stroke:#38bdf8!im
   .nl-pcap .rows .r.l3{text-indent:-11ch;padding-left:calc(var(--px) + 11ch)}
   .nl-pcap .pdec .dbar{height:auto;min-height:43px;flex-wrap:wrap;row-gap:2px;padding:8px var(--px)}
   .nl-pcap .pbar{flex-wrap:wrap;row-gap:4px}
-  .nl-pcap .ptools .psp{display:none}
-  .nl-pcap .ptools a{margin-left:auto}
   .nl-pcap .pr{display:block;height:auto;padding:8px var(--px) 8px calc(var(--px) - 3px);
     border-bottom:1px solid var(--nl-line);line-height:1.55}
   .nl-pcap .pr.hd{display:none}

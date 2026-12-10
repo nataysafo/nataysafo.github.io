@@ -561,7 +561,6 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
 
   function build(F){
     var host=table.closest('.scroll')||table;
-    var dl=document.querySelector('.page .wrap a[href$=".pcap"]');
     var isis=F.filter(function(f){return f.proto==='IS-IS';}).length;
     var box=document.createElement('div');
     box.className='nl-pcap';
@@ -573,8 +572,6 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
       '<div class="ptools"><button data-f="all" class="on">All ('+F.length+')</button>'+
       '<button data-f="isis">IS-IS ('+isis+')</button>'+
       '<button data-f="oth">LACP, ARP, ND ('+(F.length-isis)+')</button>'+
-      '<span class="psp"></span>'+
-      (dl?'<a href="'+dl.getAttribute('href')+'" download>\u2193 Download the pcap</a>':'')+
       '</div><div class="plist"><div class="pinner"></div></div><div class="pdec"></div>';
     host.parentNode.replaceChild(box,host);
 
