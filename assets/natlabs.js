@@ -516,3 +516,192 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
   function start(){run();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);addEventListener('load',function(){run();setTimeout(run,400);setTimeout(run,1200)});addEventListener('resize',run)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+/* --- Packet capture browser --------------------------------------------------
+   A post that ships a decoded capture gets its frame table replaced by a
+   filterable packet list with a decode pane, and every "frame N" in the text
+   becomes a link into it. The post's own HTML is never edited: if the data
+   file is missing the plain table stays exactly as it was. */
+(function(){
+  var CAPS={'isis-underlay-for-srv6':{
+    data:'pcap-isis-underlay-for-srv6.json',
+    title:'c1-eth1-bounce.pcap · C1 Te0/0/0/0 (BE12) · 9 Dec 2026, 23:38 UTC'}};
+  var m=location.pathname.match(/\/posts\/([^\/]+)\.html$/);
+  var cfg=m&&CAPS[m[1]];
+  if(!cfg||!window.fetch)return;
+  var es=function(s){return String(s).replace(/[&<>"]/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var kind=function(f){
+    if(f.proto!=='IS-IS')return 'oth';
+    if(/hello/i.test(f.info))return 'iih';
+    if(/LSP/.test(f.info))return 'lsp';
+    if(/CSNP/.test(f.info))return 'csnp';
+    return 'psnp';
+  };
+
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+  function init(){
+
+  function captureTable(){
+    var t=document.querySelectorAll('.page .wrap table');
+    for(var i=0;i<t.length;i++){
+      var h=t[i].querySelectorAll('thead th');
+      if(h.length===5&&/^No\.?$/.test(h[0].textContent.trim())&&/Info/.test(h[4].textContent))
+        return t[i];
+    }
+    return null;
+  }
+  var table=captureTable();
+  if(!table)return;
+
+  fetch('../assets/'+cfg.data).then(function(r){return r.ok?r.json():null;}).then(function(F){
+    if(!F||!F.length)return;
+    build(F);
+  }).catch(function(){});
+
+  function build(F){
+    var host=table.closest('.scroll')||table;
+    var dl=document.querySelector('.page .wrap a[href$=".pcap"]');
+    var isis=F.filter(function(f){return f.proto==='IS-IS';}).length;
+    var box=document.createElement('div');
+    box.className='nl-pcap';
+    var t=cfg.title.split(' · ');
+    box.innerHTML='<div class="pbar"><span><span class="nm">'+es(t[0])+'</span>'+
+      (t.length>1?'\u00a0· '+t.slice(1).map(function(x){
+        return '<span class="tk">'+es(x)+'</span>';}).join('\u00a0· '):'')+
+      '</span><span class="cnt">'+F.length+' frames</span></div>'+
+      '<div class="ptools"><button data-f="all" class="on">All ('+F.length+')</button>'+
+      '<button data-f="isis">IS-IS ('+isis+')</button>'+
+      '<button data-f="oth">LACP, ARP, ND ('+(F.length-isis)+')</button>'+
+      '<span class="psp"></span>'+
+      (dl?'<a href="'+dl.getAttribute('href')+'" download>\u2193 Download the pcap</a>':'')+
+      '</div><div class="plist"><div class="pinner"></div></div><div class="pdec"></div>';
+    host.parentNode.replaceChild(box,host);
+
+    var L=box.querySelector('.pinner'),scroller=box.querySelector('.plist'),
+        dec=box.querySelector('.pdec'),cur=1,flt='all',ret=null;
+    var vis=function(f){return flt==='all'||(flt==='isis'?f.proto==='IS-IS':f.proto!=='IS-IS');};
+
+    function draw(){
+      var shown=F.filter(vis);
+      var c=box.querySelector('.cnt');
+      if(c)c.textContent=shown.length===F.length?F.length+' frames':shown.length+' of '+F.length+' frames';
+      L.innerHTML='<div class="pr hd"><span>No.</span><span>Time</span><span>Source</span>'+
+        '<span>Protocol</span><span>Info</span></div>'+
+        shown.map(function(f){
+          return '<div class="pr '+kind(f)+(f.n===cur?' sel':'')+'" data-n="'+f.n+'">'+
+            '<span>'+f.n+'</span><span>'+f.ts.toFixed(3)+'</span><span>'+es(f.src)+'</span>'+
+            '<span>'+es(f.proto)+'</span><span>'+es(f.info)+(f.tr?' [truncated]':'')+'</span></div>';
+        }).join('');
+    }
+    function show(n){
+      cur=n;
+      var f=F[n-1];if(!f)return null;
+      var old=L.querySelector('.pr.sel');if(old)old.classList.remove('sel');
+      var row=L.querySelector('.pr[data-n="'+n+'"]');if(row)row.classList.add('sel');
+      var by=f.hex?f.hex.match(/../g):[];
+      var rows=f.rows.map(function(r){
+        return '<div class="r l'+r.l+'" data-o="'+r.o+'" data-n="'+r.n+'">'+
+          new Array(r.l+1).join('   ')+es(r.t)+'</div>';
+      }).join('');
+      var hx='';
+      for(var o=0;o<by.length;o+=16){
+        var end=Math.min(o+16,by.length),asc='';
+        hx+='<div><span class="o">'+('000'+o.toString(16)).slice(-4)+'</span>';
+        for(var b=o;b<end;b++){
+          hx+='<b'+(b-o===7?' class="g8"':'')+'>'+by[b]+' '+(b-o===7?' ':'')+'</b>';
+          var v=parseInt(by[b],16);
+          asc+='<i>'+es((v>=32&&v<127)?String.fromCharCode(v):'.')+'</i>';
+        }
+        for(var pad=end;pad<o+16;pad++)hx+='   '+(pad-o===7?' ':'');
+        hx+='<span class="as"> '+asc+'</span></div>';
+      }
+      dec.innerHTML='<div class="dbar"><span><b>Frame '+f.n+'</b>\u00a0· '+f.ts.toFixed(3)+' s\u00a0· '+
+        es(f.src)+' · '+es(f.proto)+'</span><span>'+f.len+' bytes'+
+        (f.tr?' (truncated in the file)':'')+'</span></div><div class="rows">'+rows+'</div>'+
+        (by.length?'<details><summary>Show the bytes</summary><div class="hex">'+hx+'</div></details>':'');
+      var B=dec.querySelectorAll('.hex b'),A=dec.querySelectorAll('.hex .as i');
+      dec.querySelectorAll('.r').forEach(function(r){
+        var on=function(v){
+          r.classList.toggle('focus',v);
+          var o=+r.dataset.o,k=+r.dataset.n;
+          for(var b=o;b<o+k&&b<B.length;b++){
+            B[b].classList.toggle('focus',v);
+            B[b].classList.toggle('fend',v&&b===o+k-1);
+            if(A[b])A[b].classList.toggle('focus',v);
+          }
+        };
+        r.onmouseenter=function(){on(true);};
+        r.onmouseleave=function(){on(false);};
+      });
+      return row;
+    }
+    L.onclick=function(e){
+      var r=e.target.closest&&e.target.closest('.pr[data-n]');
+      if(r)show(+r.dataset.n);
+    };
+    box.querySelectorAll('.ptools button').forEach(function(b){
+      b.onclick=function(){
+        flt=b.dataset.f;
+        box.querySelectorAll('.ptools button').forEach(function(x){x.classList.toggle('on',x===b);});
+        draw();show(cur);
+      };
+    });
+    draw();show(1);
+
+    /* every "frame N" in the prose jumps to that frame */
+    var back=document.createElement('button');
+    back.id='nl-frback';back.type='button';back.textContent='↑ Back to the text';
+    document.body.appendChild(back);
+    back.onclick=function(){
+      if(ret!==null)scrollTo({top:ret,behavior:'smooth'});
+      back.style.display='none';
+    };
+    function jump(n){
+      if(!F[n-1])return;
+      if(!vis(F[n-1])){
+        flt='all';
+        box.querySelectorAll('.ptools button').forEach(function(x){
+          x.classList.toggle('on',x.dataset.f==='all');});
+        draw();
+      }
+      ret=window.scrollY;
+      var row=show(n);
+      box.scrollIntoView({behavior:'smooth',block:'start'});
+      if(row)scroller.scrollTop=row.offsetTop-scroller.clientHeight/3;
+      back.style.display='block';
+    }
+    linkFrames(F.length,jump,box);
+  }
+
+  }
+
+  function linkFrames(max,jump,box){
+    var skip=/^(CODE|PRE|A|H1|H2|H3|H4|BUTTON|SCRIPT|STYLE)$/;
+    var rx=/\bframes?\s+\d{1,3}(?:\s*(?:,|and|to|–|-)\s*\d{1,3})*/g;
+    var root=document.querySelector('.page main')||document.querySelector('.page');
+    if(!root)return;
+    var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),node,todo=[];
+    while((node=walker.nextNode())){
+      if(box.contains(node))continue;
+      var p=node.parentNode;
+      if(!p||skip.test(p.nodeName))continue;
+      if(rx.test(node.nodeValue)){rx.lastIndex=0;todo.push(node);}
+      rx.lastIndex=0;
+    }
+    todo.forEach(function(t){
+      var html=es(t.nodeValue).replace(rx,function(seg){
+        return seg.replace(/\d{1,3}/g,function(d){
+          return (+d>=1&&+d<=max)?'<a class="nl-fr" data-f="'+d+'">'+d+'</a>':d;
+        });
+      });
+      if(html===es(t.nodeValue))return;
+      var span=document.createElement('span');
+      span.innerHTML=html;
+      t.parentNode.replaceChild(span,t);
+    });
+    document.querySelectorAll('a.nl-fr').forEach(function(a){
+      a.onclick=function(e){e.preventDefault();jump(+a.dataset.f);};
+    });
+  }
+})();
