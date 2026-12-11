@@ -124,7 +124,8 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
       ns.forEach(function(t){
         var parts=t.nodeValue.split(/(\S*\S-\S\S*)/);if(parts.length<2)return;
         var f=document.createDocumentFragment();
-        parts.forEach(function(p,i){if(!p)return;if(i%2){var s=document.createElement('span');s.className='nl-nw';s.textContent=p;f.appendChild(s)}else f.appendChild(document.createTextNode(p))});
+        /* A token longer than this can be wider than a phone screen, so it is left breakable. */
+        parts.forEach(function(p,i){if(!p)return;if(i%2&&p.length<=24){var s=document.createElement('span');s.className='nl-nw';s.textContent=p;f.appendChild(s)}else f.appendChild(document.createTextNode(p))});
         t.parentNode.replaceChild(f,t);
       });
     });
