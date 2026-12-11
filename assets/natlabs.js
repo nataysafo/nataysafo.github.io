@@ -702,3 +702,33 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
     });
   }
 })();
+
+/* ---------------------------------------------------------------------------
+   Visitor counting (GoatCounter). No cookies, no personal data, no banner.
+   Runs only on the published site, so local copies and previews send nothing.
+   --------------------------------------------------------------------------- */
+(function(){
+  var SITE = 'nataysafo.github.io';
+  var ENDPOINT = 'https://natlabs.goatcounter.com/count';
+  if (location.hostname !== SITE) return;
+
+  var s = document.createElement('script');
+  s.async = true;
+  s.src = 'https://gc.zgo.at/count.js';
+  s.setAttribute('data-goatcounter', ENDPOINT);
+  (document.head || document.documentElement).appendChild(s);
+
+  /* Downloads and outbound links, counted as events so they sit beside the pages. */
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var gc = window.goatcounter;
+    if (!gc || !gc.count) return;
+    var href = a.getAttribute('href') || '';
+    if (/\.(pcap|pcapng|zip|tgz|tar|cfg|conf|txt|json)$/i.test(href)) {
+      gc.count({ path: 'download: ' + href.split('/').pop(), title: 'Download', event: true });
+    } else if (/^https?:\/\//.test(href) && a.hostname && a.hostname !== location.hostname) {
+      gc.count({ path: 'outbound: ' + a.hostname + a.pathname, title: 'Outbound', event: true });
+    }
+  }, true);
+})();
