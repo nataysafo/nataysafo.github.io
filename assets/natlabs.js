@@ -124,7 +124,8 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
       ns.forEach(function(t){
         var parts=t.nodeValue.split(/(\S*\S-\S\S*)/);if(parts.length<2)return;
         var f=document.createDocumentFragment();
-        parts.forEach(function(p,i){if(!p)return;if(i%2){var s=document.createElement('span');s.className='nl-nw';s.textContent=p;f.appendChild(s)}else f.appendChild(document.createTextNode(p))});
+        /* A token longer than this can be wider than a phone screen, so it is left breakable. */
+        parts.forEach(function(p,i){if(!p)return;if(i%2&&p.length<=24){var s=document.createElement('span');s.className='nl-nw';s.textContent=p;f.appendChild(s)}else f.appendChild(document.createTextNode(p))});
         t.parentNode.replaceChild(f,t);
       });
     });
@@ -705,30 +706,72 @@ s();window.addEventListener('resize',s);window.addEventListener('load',s)})();
 
 /* ---------------------------------------------------------------------------
    Visitor counting (GoatCounter). No cookies, no personal data, no banner.
-   Runs only on the published site, so local copies and previews send nothing.
+   The hit is sent straight to the endpoint, so the site loads no third-party
+   script. Runs only on the published site: local copies send nothing.
    --------------------------------------------------------------------------- */
 (function(){
   var SITE = 'nataysafo.github.io';
   var ENDPOINT = 'https://natlabs.goatcounter.com/count';
   if (location.hostname !== SITE) return;
+  if (window.top !== window.self) return;            /* never count inside a frame */
+  try { if (localStorage.getItem('skipgc') === 't') return; } catch (e) {}
 
-  var s = document.createElement('script');
-  s.async = true;
-  s.src = 'https://gc.zgo.at/count.js';
-  s.setAttribute('data-goatcounter', ENDPOINT);
-  (document.head || document.documentElement).appendChild(s);
+  /* Count a page under its canonical path, so /index.html and / are one entry. */
+  function canonicalPath(){
+    var c = document.querySelector('link[rel="canonical"][href]');
+    if (c) {
+      var a = document.createElement('a');
+      a.href = c.href;
+      if (a.hostname === location.hostname) return (a.pathname + a.search) || '/';
+    }
+    return (location.pathname + location.search) || '/';
+  }
+
+  function send(o){
+    o = o || {};
+    var d = {
+      p: o.path || canonicalPath(),
+      r: o.referrer !== undefined ? o.referrer : document.referrer,
+      t: o.title || document.title,
+      e: o.event ? true : false,
+      s: screen.width,
+      q: location.search,
+      rnd: Math.random().toString(36).substr(2, 5)
+    };
+    var q = [];
+    for (var k in d) {
+      var v = d[k];
+      if (v === '' || v === null || v === undefined || v === false) continue;
+      q.push(encodeURIComponent(k) + '=' + encodeURIComponent(v));
+    }
+    var url = ENDPOINT + '?' + q.join('&');
+    if (!(navigator.sendBeacon && navigator.sendBeacon(url))) { (new Image()).src = url; }
+  }
+
+  function pageview(){
+    if (!('visibilityState' in document) || document.visibilityState === 'visible') { send(); return; }
+    var f = function(){
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', f);
+      send();
+    };
+    document.addEventListener('visibilitychange', f);
+  }
 
   /* Downloads and outbound links, counted as events so they sit beside the pages. */
-  document.addEventListener('click', function(e){
+  function clicks(e){
     var a = e.target && e.target.closest && e.target.closest('a[href]');
     if (!a) return;
-    var gc = window.goatcounter;
-    if (!gc || !gc.count) return;
     var href = a.getAttribute('href') || '';
     if (/\.(pcap|pcapng|zip|tgz|tar|cfg|conf|txt|json)$/i.test(href)) {
-      gc.count({ path: 'download: ' + href.split('/').pop(), title: 'Download', event: true });
+      send({ path: 'download: ' + href.split('/').pop(), title: 'Download', event: true });
     } else if (/^https?:\/\//.test(href) && a.hostname && a.hostname !== location.hostname) {
-      gc.count({ path: 'outbound: ' + a.hostname + a.pathname, title: 'Outbound', event: true });
+      send({ path: 'outbound: ' + a.hostname + a.pathname, title: 'Outbound', event: true });
     }
-  }, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ pageview(); });
+  } else { pageview(); }
+  document.addEventListener('click', clicks, true);
 })();
