@@ -705,7 +705,7 @@ router isis core
 <tr><td data-l="No.">118</td><td data-l="Time (s)">212.289</td><td data-l="Source">C1</td><td data-l="Protocol">IS-IS</td><td data-l="Info">P2P hello: state Up, names C2</td></tr>
 <tr><td data-l="No.">119</td><td data-l="Time (s)">216.116</td><td data-l="Source">C2</td><td data-l="Protocol">IS-IS</td><td data-l="Info">P2P hello: state Up, names C1 [truncated]</td></tr>
 </tbody></table></div>
-<p><a href="files/isis-underlay-for-srv6/c1-eth1-bounce.pcap">Download the pcap</a> and open it in Wireshark to see every frame decoded.</p>
+<p>Every frame is already decoded in the capture browser above, hex included.</p>
 <p><i>The capture this post is built on. Time is seconds from frame 1. Source is the sending router: C1 and C2 are named from their MAC and link-local addresses. Frame 119 was cut short when the capture stopped.</i></p>
 <h2 id="8-the-next-hop-nobody-configured">8. The next hop nobody configured</h2>
 <p>C1's route to C2's loopback says <code>via 10.1.0.2, Bundle-Ether12</code>. BE12 is unnumbered. It has no IPv4 subnet, so 10.1.0.2 isn't on any link.</p>
